@@ -12,6 +12,8 @@
 .logonav {
   position: absolute;
   width: 150px;
+  height: auto;
+  aspect-ratio: 1;
   left: 4%;
 }
 .musicbtn {
@@ -25,6 +27,8 @@
 }
 .banerimg2 {
   width: 90%;
+  height: auto;
+  aspect-ratio: 1800 / 1200;
   z-index: 21;
   margin: 0;
   position: absolute;
@@ -42,6 +46,8 @@
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
   width: 45%;
+  height: auto;
+  aspect-ratio: 2000 / 993;
 }
 .bannerdisc {
   z-index: 21;

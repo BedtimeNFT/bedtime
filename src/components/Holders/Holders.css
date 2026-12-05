@@ -1,0 +1,31 @@
+.holders {
+  text-align: center;
+}
+
+.holders h2 {
+  max-width: 18em;
+  margin: 0 auto;
+}
+
+.holders-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.holders-actions .btn {
+  margin-top: 0;
+}
+
+.btn-secondary {
+  background: #fff;
+  color: #14233d;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  background: #ffd900;
+  color: #14233d;
+}

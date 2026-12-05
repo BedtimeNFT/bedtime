@@ -2,7 +2,7 @@
   margin-top: 5%;
 }
 .storybookcloud {
-  background-image: url("../../assets/Book-with-clouds..png");
+  background-image: url("../../assets/Book-with-clouds..webp");
   background-repeat: no-repeat;
   width: 100%;
   position: relative;
@@ -48,10 +48,12 @@
   width: 466px;
   height: 781px;
   content: "";
-  background-image: url("../../assets/magnifier-glas.png");
+  background-image: url("../../assets/magnifier-glas.webp");
   background-size: cover;
   z-index: 999;
 }
 .magnifier-image {
   cursor: none;
+  width: 100%;
+  height: auto;
 }

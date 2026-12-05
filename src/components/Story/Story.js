@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "./Story.css";
 
 // Image
-import StoryBook from "../../assets/Storybook.png";
+import StoryBook from "../../assets/Storybook.webp";
 
 const Story = () => {
   const [magnifierPosition, setMagnifierPosition] = useState({
@@ -50,8 +50,10 @@ const Story = () => {
               className="magnifier-image"
               src={StoryBook}
               alt="Story Book"
-              width="100%"
-              height="100%"
+              width={3000}
+              height={1646}
+              loading="lazy"
+              decoding="async"
             />
             {showMagnifier && (
               <div

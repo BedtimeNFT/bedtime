@@ -63,7 +63,7 @@ const Properties = () => {
                     <li className="list-item">Shield</li>
                   </ul>
                   <div className="slies-image">
-                    <img src={slide.image} alt="" />
+                    <img src={slide.image} alt="" width={1000} height={500} loading="lazy" decoding="async" />
                   </div>
                   <ul className="list">
                     <li className="list-item">eyes</li>

@@ -5,12 +5,12 @@ import "./Map.css";
 import AOS from "aos";
 
 // Images
-import Mapbg from "../../assets/mapbg.png";
-import Mapfrostland from "../../assets/map-frostland.png";
-import MapMystics from "../../assets/map-mystics.png";
-import MapWoodland from "../../assets/map-woodland.png";
-import MapDemons from "../../assets/map-demons.png";
-import MapCandyLand from "../../assets/map-candyland.png";
+import Mapbg from "../../assets/mapbg.webp";
+import Mapfrostland from "../../assets/map-frostland.webp";
+import MapMystics from "../../assets/map-mystics.webp";
+import MapWoodland from "../../assets/map-woodland.webp";
+import MapDemons from "../../assets/map-demons.webp";
+import MapCandyLand from "../../assets/map-candyland.webp";
 
 const Map = () => {
   AOS.init();
@@ -37,12 +37,12 @@ const Map = () => {
       </div>
       {/* Map  */}
       <div className="parentmap" onClick={handleMapClick}>
-        <img src={Mapbg} alt="Map Background" className="mapbg" />
-        <img src={Mapfrostland} className="mapfimg" alt="Frostland Map" aria-describedby="popup-1" />
-        <img src={MapMystics} className="mapmimg" alt="Mystics Map" aria-describedby="popup-2" />
-        <img src={MapWoodland} className="mapwimg" alt="Woodland Map" aria-describedby="popup-3" />
-        <img src={MapDemons} className="mapdimg" alt="Demons Map" aria-describedby="popup-4" />
-        <img src={MapCandyLand} className="mapcimg" alt="Candymen Map" aria-describedby="popup-5" />
+        <img src={Mapbg} alt="Map Background" className="mapbg" width={1506} height={962} loading="lazy" decoding="async" />
+        <img src={Mapfrostland} className="mapfimg" alt="Frostland Map" aria-describedby="popup-1" width={1353} height={462} loading="lazy" decoding="async" />
+        <img src={MapMystics} className="mapmimg" alt="Mystics Map" aria-describedby="popup-2" width={1506} height={534} loading="lazy" decoding="async" />
+        <img src={MapWoodland} className="mapwimg" alt="Woodland Map" aria-describedby="popup-3" width={488} height={364} loading="lazy" decoding="async" />
+        <img src={MapDemons} className="mapdimg" alt="Demons Map" aria-describedby="popup-4" width={519} height={270} loading="lazy" decoding="async" />
+        <img src={MapCandyLand} className="mapcimg" alt="Candymen Map" aria-describedby="popup-5" width={651} height={329} loading="lazy" decoding="async" />
       </div>
       {/* Modal  */}
       {isModalOpen && (

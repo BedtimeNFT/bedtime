@@ -21,6 +21,8 @@
 }
 .slide-header img {
   height: 50px;
+  width: auto;
+  aspect-ratio: 1;
 }
 .slide-Image {
   width: 100%;
@@ -40,5 +42,6 @@
   }
   .slide-header img {
     height: 40px;
+    width: auto;
   }
 }

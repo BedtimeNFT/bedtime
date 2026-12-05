@@ -40,7 +40,9 @@ const Header = () => {
             </li>
           ))}
           <li>
-            <a href="https://bedtimecreation.com/indexmint.html">Mint</a>
+            <a href="https://opensea.io/collection/bedtime-creation-1" target="_blank" rel="noreferrer">
+              Buy on OpenSea
+            </a>
           </li>
           <li>
             <a className="nav-merch" href="https://tokenthread.io" target="_blank" rel="noreferrer">

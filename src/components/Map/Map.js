@@ -26,7 +26,7 @@ const Map = () => {
   };
 
   return (
-    <div>
+    <div id="map">
       {/* Map Title  */}
       <div className="welcome-box" data-aos="fade-up">
         <div className="about-title">

@@ -33,7 +33,7 @@ import CreationSlide15 from "../../assets/15.webp";
 const slideData = [
   {
     id: 1,
-    heading: " Woodlander",
+    heading: "Woodlanders",
     image: CreationSlide1,
   },
   {
@@ -43,7 +43,7 @@ const slideData = [
   },
   {
     id: 3,
-    heading: "Frostmen",
+    heading: "Frostlanders",
     image: CreationSlide3,
   },
   {
@@ -53,12 +53,12 @@ const slideData = [
   },
   {
     id: 5,
-    heading: "Mystic",
+    heading: "Mystics",
     image: CreationSlide5,
   },
   {
     id: 6,
-    heading: "Woodlander",
+    heading: "Woodlanders",
     image: CreationSlide6,
   },
   {
@@ -68,7 +68,7 @@ const slideData = [
   },
   {
     id: 8,
-    heading: "Frostmen",
+    heading: "Frostlanders",
     image: CreationSlide8,
   },
   {
@@ -78,12 +78,12 @@ const slideData = [
   },
   {
     id: 10,
-    heading: "Mystic",
+    heading: "Mystics",
     image: CreationSlide10,
   },
   {
     id: 11,
-    heading: "Woodlander",
+    heading: "Woodlanders",
     image: CreationSlide11,
   },
   {
@@ -93,7 +93,7 @@ const slideData = [
   },
   {
     id: 13,
-    heading: "Frostmen",
+    heading: "Frostlanders",
     image: CreationSlide13,
   },
   {
@@ -103,7 +103,7 @@ const slideData = [
   },
   {
     id: 15,
-    heading: "Mystic",
+    heading: "Mystics",
     image: CreationSlide15,
   },
 ];

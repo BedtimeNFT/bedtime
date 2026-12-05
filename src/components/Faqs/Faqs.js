@@ -26,7 +26,12 @@ const faqData = [
   {
     question: "  What is the Companion mint price and supply? ",
     answer:
-      "The price of a Companion mint is 1 ETH. If you mint 5 you will get one free. The collection consists of 1,000 total. There are 3 rarity types with 600 Emeralds, 350 Rubys, and only 50 Diamond Companions. ",
+      "The price of a Companion mint is 1 ETH. If you mint 5 you will get one free. The live Bedtime Creations collection is 3,001 NFTs. Some were burned.",
+  },
+  {
+    question: " How many NFTs are in the live collection? ",
+    answer:
+      "The live Bedtime Creations collection is 3,001 NFTs. Some were burned.",
   },
   // Add more FAQ entries as needed
 ];
@@ -39,7 +44,7 @@ const Faqs = () => {
   };
 
   return (
-    <div className="storybg">
+    <div className="storybg" id="faq">
       <h2
         data-aos="fade-up"
         data-aos-duration="1000"

@@ -18,7 +18,7 @@ import Mystics_logo from "../../assets/Mystics-Logo.webp";
 const slideData = [
   {
     id: 1,
-    heading: " Woodlanders",
+    heading: "Woodlanders",
     logo: Woodlanders_logo,
     image: Woodlanders_slide,
     imageHeight: 561,
@@ -32,7 +32,7 @@ const slideData = [
   },
   {
     id: 3,
-    heading: "Frostmen",
+    heading: "Frostlanders",
     logo: Frostmen_logo,
     image: Frostmen_slide,
     imageHeight: 556,
@@ -55,7 +55,10 @@ const slideData = [
 
 const Slider = () => {
   return (
-    <div className="storybg">
+    <div className="storybg section" id="factions">
+      <p className="kicker">The Lucid Realm</p>
+      <h2>Factions</h2>
+      <p className="lede">Woodlanders, Candymen, Demons, Frostlanders, and Mystics.</p>
       <div className="image-slider">
         <Slide
           nextArrow={

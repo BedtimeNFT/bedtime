@@ -42,15 +42,13 @@ const Hero = () => {
         <img src={BannerGif1} alt="Banner Main gif" className="banerimg2" width={1800} height={1200} loading="eager" fetchpriority="high" decoding="async" />
         <img src={BedtimeGif} alt="BedTime gif" className="banerimg" width={2000} height={993} loading="eager" fetchpriority="high" decoding="async" />
         <p className="bannerdisc">
-          Introducing the Creations, Bedtime’s mintable NFT’s stored on the
-          Ethereum blockchain. Within the Bedtime Creations collection there are
-          five factions, each inhabiting their own region in the Lucid Realm,
-          Bedtime’s dream world.
+          Bedtime Creations are NFTs on Ethereum, living in the Lucid Realm, a
+          dream world of floating islands. Five factions share that world:
+          Woodlanders, Candymen, Demons, Frostlanders, and Mystics. The live
+          collection is 3,001 NFTs.
           <br />
           <br />
-          <br />
-          <br />
-          Scroll to learn about Bedtime and explore the Lucid Realm.
+          Scroll to explore the Lucid Realm.
         </p>
       </div>
     </div>

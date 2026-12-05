@@ -1,45 +1,67 @@
 import React from "react";
 import "./Footer.css";
-import { Link } from "react-router-dom";
-
-// Images
-
-import Illustration_Webpage from "../../assets/Illustration_Webpage.webp";
+import Illustration from "../../assets/Illustration_Webpage.webp";
 import TwitterIcon from "../../assets/logo-twitter.svg";
 import DiscordIcon from "../../assets/logo-discord.svg";
 import OpenseaIcon from "../../assets/socialIcon3.webp";
 
-
 const Footer = () => {
   return (
-    <div>
+    <footer className="site-footer">
       <img
-        src={Illustration_Webpage}
-        alt="Illustration Webpage"
-        class="footerimg"
+        src={Illustration}
+        alt="Bedtime Creations illustration"
+        className="footer-scene"
         width={1920}
         height={8694}
         loading="lazy"
         decoding="async"
       />
-      <div class="footer-socials">
-        <Link to="https://x.com/bedtimenft">
-          <img src={TwitterIcon} alt="Twitter" className="SocailIcon" width={31} height={26} />
-        </Link>
-        <Link to="https://discord.gg/bedtimecreations">
-          <img src={DiscordIcon} alt="Discord" className="SocailIcon" width={33} height={25} />
-        </Link>
-        <Link to="https://opensea.io/collection/bedtime-creation-1">
-          <img src={OpenseaIcon} alt="Bedtime Creations on OpenSea" className="SocailIcon-adj" width={63} height={63} />
-        </Link>
-        <Link to="https://opensea.io/collection/bedtime-creations-companions">
-          <img src={OpenseaIcon} alt="Bedtime Creations Creations on OpenSea" className="SocailIcon-adj" width={63} height={63} />
-        </Link>          
+      <div className="footer-panel">
+        <div>
+          <p className="footer-brand">Bedtime Creations</p>
+          <p>
+            The Lucid Realm. The live collection is 3,001 NFTs. Bedtime
+            Creations x Ultra Kingdoms is on Steam, with PlayStation, Xbox, and
+            mobile versions coming.
+          </p>
+          <div className="footer-socials-inline">
+            <a href="https://x.com/bedtimenft">
+              <img src={TwitterIcon} alt="Bedtime Creations on X" width={31} height={26} />
+            </a>
+            <a href="https://discord.gg/bedtimecreations">
+              <img src={DiscordIcon} alt="Discord" width={33} height={25} />
+            </a>
+            <a href="https://opensea.io/collection/bedtime-creation-1">
+              <img src={OpenseaIcon} alt="Bedtime Creations on OpenSea" width={63} height={63} />
+            </a>
+          </div>
+        </div>
+        <nav className="footer-links" aria-label="Footer">
+          <a href="#news">News</a>
+          <a href="#story">Story</a>
+          <a href="#factions">Factions</a>
+          <a href="#map">Map</a>
+          <a href="https://bedtimecreation.com/indexmint.html">Mint</a>
+          <a href="https://tokenthread.io" target="_blank" rel="noreferrer">Merch store</a>
+        </nav>
       </div>
-    </div>
+      <div className="footer-socials">
+        <a href="https://x.com/bedtimenft">
+          <img src={TwitterIcon} alt="Bedtime Creations on X" className="SocailIcon" width={31} height={26} />
+        </a>
+        <a href="https://discord.gg/bedtimecreations">
+          <img src={DiscordIcon} alt="Discord" className="SocailIcon" width={33} height={25} />
+        </a>
+        <a href="https://opensea.io/collection/bedtime-creation-1">
+          <img src={OpenseaIcon} alt="Bedtime Creations on OpenSea" className="SocailIcon-adj" width={63} height={63} />
+        </a>
+        <a href="https://opensea.io/collection/bedtime-creations-companions">
+          <img src={OpenseaIcon} alt="Bedtime Creations Companions on OpenSea" className="SocailIcon-adj" width={63} height={63} />
+        </a>
+      </div>
+    </footer>
   );
 };
 
 export default Footer;
-
-

@@ -22,8 +22,9 @@ const Footer = () => {
           <p className="footer-brand">Bedtime Creations</p>
           <p>
             The Lucid Realm. The live collection is 3,001 NFTs. Bedtime
-            Creations x Ultra Kingdoms is on Steam, with PlayStation, Xbox, and
-            mobile versions coming.
+            Creations x Ultra Kingdoms is on Steam as of December 3, 2026, and
+            has been live on PlayStation and Xbox since October 2026. Mobile is
+            coming soon.
           </p>
           <div className="footer-socials-inline">
             <a href="https://x.com/bedtimenft">

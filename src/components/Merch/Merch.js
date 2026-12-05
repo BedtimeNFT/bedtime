@@ -1,9 +1,8 @@
 import React from "react";
 import "./Merch.css";
-import LogoBoy from "../../assets/Logo_Boy.webp";
-import Creation from "../../assets/1.webp";
-import Frostlanders from "../../assets/Frostmen-Logo.webp";
-import Candymen from "../../assets/Candymen-Logo.webp";
+import PortraitA from "../../assets/1.webp";
+import PortraitB from "../../assets/7.webp";
+import PortraitC from "../../assets/14.webp";
 
 const Merch = () => {
   return (
@@ -19,11 +18,10 @@ const Merch = () => {
           Shop the store
         </a>
       </div>
-      <div className="merch-art" aria-hidden="true">
-        <img className="merch-hero-art" src={LogoBoy} alt="" width={400} height={400} loading="lazy" decoding="async" />
-        <img src={Creation} alt="" width={1200} height={1200} loading="lazy" decoding="async" />
-        <img src={Frostlanders} alt="" width={200} height={200} loading="lazy" decoding="async" />
-        <img src={Candymen} alt="" width={200} height={200} loading="lazy" decoding="async" />
+      <div className="merch-art">
+        <img src={PortraitA} alt="Bedtime Creations character" width={1200} height={1200} loading="lazy" decoding="async" />
+        <img src={PortraitB} alt="Bedtime Creations character" width={1200} height={1200} loading="lazy" decoding="async" />
+        <img className="merch-wide" src={PortraitC} alt="Bedtime Creations character" width={1200} height={1200} loading="lazy" decoding="async" />
       </div>
     </section>
   );

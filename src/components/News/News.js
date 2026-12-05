@@ -6,8 +6,8 @@ import Demons from "../../assets/Demon-Logo.webp";
 import Frostlanders from "../../assets/Frostmen-Logo.webp";
 import Mystics from "../../assets/Mystics-Logo.webp";
 
-// PLACEHOLDER: this repo has no official Ultra Kingdoms Steam URL.
-const STEAM_URL = "https://store.steampowered.com/";
+const STEAM_URL = "https://store.steampowered.com/app/2691250/Ultra_Kingdoms/";
+const PLAY_URL = "https://www.ultrakingdoms.com/";
 
 const FACTIONS = [
   ["Woodlanders", Woodlanders],
@@ -23,32 +23,34 @@ const News = () => {
       <p className="kicker">News</p>
       <h2>Updates</h2>
       <p className="lede">
-        Bedtime Creations x Ultra Kingdoms is the game from Bedtime Creations.
-        Ultra Kingdoms is a low-poly world of the same five factions.
+        Ultra Kingdoms is a multi-world multiverse of 14 connected worlds. The
+        Bedtime Creations world is playable inside it.
       </p>
       <article className="news-feature">
         <p className="news-date">December 3, 2026</p>
-        <h3>Bedtime Creations x Ultra Kingdoms launched on Steam</h3>
+        <h3>Bedtime Creations x Ultra Kingdoms is now on Steam</h3>
         <p>
-          Ultra Kingdoms, Bedtime Creations’ low-poly game, launched on Steam
-          on December 3, 2026.
+          Bedtime Creations x Ultra Kingdoms went live on Steam on December 3,
+          2026. The Bedtime Creations world is one of 14 connected worlds in
+          the Ultra Kingdoms multiverse.
         </p>
-        <a className="btn" href={STEAM_URL}>
-          Steam page
-        </a>
-        <p className="placeholder-note">
-          Placeholder link. This project does not include the official Ultra
-          Kingdoms Steam URL yet.
-        </p>
+        <div className="news-actions">
+          <a className="btn" href={STEAM_URL}>
+            Steam page
+          </a>
+          <a className="btn btn-secondary" href={PLAY_URL}>
+            Play in Ultra Kingdoms
+          </a>
+        </div>
       </article>
       <div className="news-grid">
         <article>
-          <h3>PlayStation and Xbox</h3>
-          <p>PlayStation and Xbox versions of Ultra Kingdoms are coming.</p>
+          <h3>Already live on PlayStation and Xbox</h3>
+          <p>Ultra Kingdoms has been live on PlayStation and Xbox since October 2026.</p>
         </article>
         <article>
-          <h3>Mobile</h3>
-          <p>A mobile version of Ultra Kingdoms is coming.</p>
+          <h3>Mobile coming soon</h3>
+          <p>A mobile version of Ultra Kingdoms is coming soon.</p>
         </article>
       </div>
       <ul className="faction-row">

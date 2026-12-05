@@ -1,4 +1,5 @@
 .banner {
+  position: relative;
   height: 120vh;
 }
 .bannercenter {
@@ -21,9 +22,9 @@
   cursor: pointer;
   background-color: transparent;
   border: 0;
-  top: 4%;
-  right: 15%;
-  z-index: 100000;
+  top: 18px;
+  right: 18px;
+  z-index: 5;
 }
 .banerimg2 {
   width: 90%;
@@ -66,13 +67,13 @@
 
 @media (max-width: 750px) {
   .banner {
-    height: 100vh;
+    height: 540px;
   }
   .bannerdisc {
-    width: 80%;
-    top: 65%;
+    width: 90%;
+    top: 62%;
     text-align: center;
-    font-size: 15px;
+    font-size: 16px;
   }
   .banerimg3 {
     overflow-x: hidden;
@@ -85,10 +86,10 @@
     object-fit: cover;
   }
   .banerimg {
-    top: 25%;
+    top: 28%;
   }
   .banerimg2 {
-    top: 25%;
+    top: 28%;
   }
   .logonav {
     width: 100px;
@@ -96,8 +97,8 @@
     left: 5%;
   }
   .musicbtn {
-    top: 7.5%;
-    right: 15%;
-    z-index: 1000;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
   }
 }

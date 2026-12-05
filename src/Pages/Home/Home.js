@@ -1,6 +1,8 @@
 import React from "react";
 import Header from "../../components/Header/Header";
 import Hero from "../../components/Hero/Hero";
+import News from "../../components/News/News";
+import Merch from "../../components/Merch/Merch";
 import Video from "../../components/Video/Video";
 import Story from "../../components/Story/Story";
 import Map from "../../components/Map/Map";
@@ -18,6 +20,8 @@ const Home = () => {
     <div>
       <Header />
       <Hero />
+      <News />
+      <Merch />
       <Video />
       <Story />
       <Map />

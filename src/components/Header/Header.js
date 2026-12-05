@@ -1,27 +1,54 @@
-import React from "react";
+import React, { useState } from "react";
 import "./Header.css";
+import LogoBoy from "../../assets/Logo_Boy.webp";
+
+const NAV = [
+  { href: "#home", label: "Home" },
+  { href: "#news", label: "News" },
+  { href: "#story", label: "Story" },
+  { href: "#factions", label: "Factions" },
+  { href: "#map", label: "Map" },
+  { href: "#team", label: "Team" },
+];
 
 const Header = () => {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
   return (
-    <header class="sticky">
-      <div class="navbarmid">
+    <header className="site-header">
+      <a className="brand-lockup" href="#home" onClick={close}>
+        <img src={LogoBoy} alt="" width={400} height={400} className="brand-mark" />
+        <span>Bedtime Creations</span>
+      </a>
+      <button
+        className="menu-toggle"
+        type="button"
+        aria-expanded={open}
+        aria-controls="site-nav"
+        onClick={() => setOpen((value) => !value)}
+      >
+        {open ? "Close" : "Menu"}
+      </button>
+      <nav id="site-nav" className={open ? "site-nav open" : "site-nav"}>
         <ul>
-          <a href="#home" spy={true} smooth={true} duration={500}>
-            <li>Home</li>
-          </a>
-          <a href="#story" spy={true} smooth={true} duration={500}>
-            <li>Story</li>
-          </a>
-          <a href="#team" spy={true} smooth={true} duration={500}>
-            <li>Team</li>
-          </a>
-          <a href="https://bedtimecreation.com/indexmint.html">
-            <li>Mint</li>
-          </a>
-          <a href="https://tokenthread.io" target="_blank" rel="noreferrer"><li>Merch</li>
-          </a>
-       </ul>
-      </div>
+          {NAV.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} onClick={close}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="https://bedtimecreation.com/indexmint.html">Mint</a>
+          </li>
+          <li>
+            <a className="nav-merch" href="https://tokenthread.io" target="_blank" rel="noreferrer">
+              Merch
+            </a>
+          </li>
+        </ul>
+      </nav>
     </header>
   );
 };

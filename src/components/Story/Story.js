@@ -30,7 +30,7 @@ const Story = () => {
     });
   };
   return (
-    <div className="storybook" id="story">
+    <div className="storybook section" id="story">
       <h2 data-aos="fade-up" class="welcome-box aos-init aos-animate">
         STORY
       </h2>

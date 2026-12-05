@@ -1,64 +1,53 @@
-.sticky {
-  z-index: 1000;
+
+.site-header {
   position: sticky;
-  top: 0px;
-  padding: 5px;
-}
-.navbarmid {
+  top: 0;
+  z-index: 1000;
   display: flex;
-  justify-content: center;
   align-items: center;
-  height: 4vh;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: rgba(191, 234, 253, 0.94);
+  border-bottom: 2px solid #1c355f;
+  backdrop-filter: blur(12px);
 }
-
-.navbarmid ul {
-  position: relative;
+.brand-lockup {
   display: flex;
-  gap: 25px;
-}
-.navbarmid a {
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #14233d;
+  font-family: "DynaPuff", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
   text-decoration: none;
-  color: inherit;
 }
-
-.navbarmid ul li {
-  justify-content: center;
-  align-items: center;
-  width: 120px;
-  height: 60px;
-  background-color: rgb(191, 234, 253);
-  border-bottom-left-radius: 15px;
-  border-bottom-right-radius: 15px;
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 10px 25px;
+.brand-mark { width: 40px; height: 40px; object-fit: contain; }
+.menu-toggle {
+  display: none;
+  border: 2px solid #14233d;
+  background: #fff;
+  color: #14233d;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: "DynaPuff", sans-serif;
+  font-weight: 700;
   cursor: pointer;
-  list-style: none;
-  border-width: 2px;
-  border-style: solid;
-  transition: all 0.5s ease 0s;
-  display: flex;
-  position: relative;
-  text-decoration: none;
-  font-weight: 600;
-
 }
-.navbarmid ul li:hover {
-  background-color: rgb(0, 0, 0);
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 10px 25px;
-  color: white;
+.site-nav ul { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.site-nav a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+  border-radius: 999px; color: #14233d; font-family: "DynaPuff", sans-serif;
+  font-weight: 700; font-size: 0.95rem; text-decoration: none;
 }
-@media (max-width: 750px) {
-  .navbarmid ul {
-    gap: 5px;
-    font-size: 10px;
-  }
-  .navbarmid ul li {
-    width: 70px;
-    height: 50px;
-  }
-}
-@media (max-width: 400px) {
-  .navbarmid ul li {
-    width: 55px;
-    height: 40px;
-  }
+.site-nav a:hover, .site-nav a:focus-visible { background: #14233d; color: #fff; }
+.nav-merch { background: #14233d; color: #fff !important; }
+.nav-merch:hover, .nav-merch:focus-visible { background: #ff6d54 !important; color: #14233d !important; }
+@media (max-width: 980px) {
+  .menu-toggle { display: inline-flex; }
+  .site-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; padding: 8px 12px 16px; background: #e7f7ff; border-bottom: 2px solid #1c355f; }
+  .site-nav.open { display: block; }
+  .site-nav ul { flex-direction: column; align-items: stretch; }
+  .site-nav a { justify-content: flex-start; min-height: 48px; border-radius: 12px; }
 }

@@ -1,6 +1,6 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap");
-.section, #story, #map, #factions, #team, #faq { scroll-margin-top: 76px; }
+.section, #story, #map, #factions, #team, #faq, #holders { scroll-margin-top: 76px; }
 .section { padding: 64px 20px; }
 .kicker {
   margin-bottom: 8px; color: #1d4e89; font-family: "Nunito", sans-serif; font-size: 0.78rem;

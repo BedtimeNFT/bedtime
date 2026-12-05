@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./Header.css";
 import LogoBoy from "../../assets/Logo_Boy.webp";
 import SocialLinks from "../SocialLinks/SocialLinks";
+import HolderLink from "../HolderPortal/HolderLink";
 
 const NAV = [
   { href: "#home", label: "Home" },
@@ -44,6 +45,11 @@ const Header = () => {
             <a href="https://opensea.io/collection/bedtime-creation-1" target="_blank" rel="noreferrer">
               Buy on OpenSea
             </a>
+          </li>
+          <li>
+            <HolderLink className="nav-holders" onActivate={close}>
+              Connect Wallet
+            </HolderLink>
           </li>
           <li>
             <a className="nav-merch" href="https://tokenthread.io" target="_blank" rel="noreferrer">

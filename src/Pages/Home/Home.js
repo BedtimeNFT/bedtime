@@ -7,6 +7,7 @@ import Video from "../../components/Video/Video";
 import Story from "../../components/Story/Story";
 import Map from "../../components/Map/Map";
 import Properties from "../../components/Properties/Properties";
+import Holders from "../../components/Holders/Holders";
 import Creations from "../../components/Creations/Creations";
 import Team from "../../components/Team/Team";
 import Faqs from "../../components/Faqs/Faqs";
@@ -27,6 +28,7 @@ const Home = () => {
       <Map />
       <ImageSlider />
       <Properties />
+      <Holders />
       <Creations />
       <Team />
       <Faqs />

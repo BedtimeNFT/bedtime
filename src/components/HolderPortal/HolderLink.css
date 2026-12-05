@@ -1,0 +1,40 @@
+.holder-notice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 35, 61, 0.45);
+}
+
+.holder-notice {
+  width: min(420px, 100%);
+  padding: 22px 20px 18px;
+  border: 2px solid #14233d;
+  border-radius: 18px;
+  background: #e7f7ff;
+  text-align: center;
+}
+
+.holder-notice p {
+  margin: 0;
+  color: #14233d;
+  font-family: "DynaPuff", sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.holder-notice-close {
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #14233d;
+  border-radius: 999px;
+  background: #14233d;
+  color: #fff;
+  font-family: "DynaPuff", sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}

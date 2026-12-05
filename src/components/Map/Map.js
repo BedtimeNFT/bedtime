@@ -12,9 +12,6 @@ import { LUCID_PORTAL_VIDEO_ID } from "../../lucidPortal";
 const MYSTICS_COPY =
   "The Mystical region is a place of exceptional power. It is home to the Mystics, guardians of The Lucid Realm. In this region there exists a variety of enchanted places and sanctums including the Ritual Altar, the Old Fort, the Titan Tower, and most importantly, the Lucid Gates - a place where the sacred portals can be found. These portals have been used by Mystics for ages to travel to any region at any time. This land is known for its purity; even the waters found here have extraordinary cleansing abilities. The Mystic’s floating village holds numerous artifacts including the Amarak, a key source of all ethereal forces in the Lucid Realm. One can only imagine what would happen if the Amarak were to end up in the wrong hands.";
 
-const neutral = (name) =>
-  `Home of the ${name}, one of the five factions of the Lucid Realm.`;
-
 // Paint order is bottom to top. Hit testing walks this list in reverse.
 const REGIONS = [
   {
@@ -25,7 +22,7 @@ const REGIONS = [
     width: 1353,
     height: 462,
     title: "Frostlanders",
-    body: neutral("Frostlanders"),
+    body: "Cold resolve, iron will. Tank-built survivors of the frozen wastes, the Frostlanders hold the icy north of the Lucid Realm.",
   },
   {
     id: "mystics",
@@ -45,7 +42,7 @@ const REGIONS = [
     width: 488,
     height: 364,
     title: "Woodlanders",
-    body: neutral("Woodlanders"),
+    body: "Guardians of the canopy and nature's stealthy stewards. Masters of the living forest and the quiet path, the Woodlanders keep the Heartgrove Trees standing and push back the Darkening.",
   },
   {
     id: "demons",
@@ -55,7 +52,7 @@ const REGIONS = [
     width: 519,
     height: 270,
     title: "Demons",
-    body: neutral("Demons"),
+    body: "The corrupted ones. Former Mystics who fell to power, the Demons now spread the Darkening across the Lucid Realm from their volcanic lands.",
   },
   {
     id: "candymen",
@@ -65,7 +62,7 @@ const REGIONS = [
     width: 651,
     height: 329,
     title: "Candymen",
-    body: neutral("Candymen"),
+    body: "Sweet on the surface, lethal underneath. Strategists powered by the Sugar Stone, the Candymen trade with every faction from their lantern-lit Sweetlands.",
   },
 ];
 

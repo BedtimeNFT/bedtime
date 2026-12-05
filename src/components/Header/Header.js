@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./Header.css";
 import LogoBoy from "../../assets/Logo_Boy.webp";
+import SocialLinks from "../SocialLinks/SocialLinks";
 
 const NAV = [
   { href: "#home", label: "Home" },
@@ -50,7 +51,9 @@ const Header = () => {
             </a>
           </li>
         </ul>
+        <SocialLinks className="social-row-menu" />
       </nav>
+      <SocialLinks className="social-row-desktop" />
     </header>
   );
 };

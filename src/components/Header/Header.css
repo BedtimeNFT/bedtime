@@ -5,13 +5,13 @@
   z-index: 1000;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   padding: 10px 18px;
   background: rgba(191, 234, 253, 0.94);
   border-bottom: 2px solid #1c355f;
   backdrop-filter: blur(12px);
 }
+.site-nav { margin-left: auto; }
 .brand-lockup {
   display: flex;
   align-items: center;
@@ -26,6 +26,7 @@
 .brand-mark { width: 40px; height: 40px; object-fit: contain; }
 .menu-toggle {
   display: none;
+  margin-left: auto;
   border: 2px solid #14233d;
   background: #fff;
   color: #14233d;

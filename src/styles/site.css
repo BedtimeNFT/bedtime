@@ -24,12 +24,9 @@
 .footer-links { display: flex; flex-direction: column; gap: 8px; }
 .footer-links a { font-weight: 800; text-decoration: none; }
 .footer-links a:hover { text-decoration: underline; }
-.footer-socials-inline { display: none; gap: 10px; margin-top: 16px; }
-.footer-socials-inline img { width: 32px; height: 32px; object-fit: contain; background: #fff; border-radius: 8px; padding: 4px; }
+.social-row-footer { margin-top: 16px; }
 @media (max-width: 800px) {
   .section { padding: 42px 16px; }
   .footer-panel { grid-template-columns: 1fr; }
-  .footer-socials { display: none !important; }
-  .footer-socials-inline { display: flex; }
   .bannerdisc { width: 88% !important; font-size: 16px !important; z-index: 30; }
 }

@@ -43,7 +43,8 @@ const Footer = () => {
           <a href="#story">Story</a>
           <a href="#factions">Factions</a>
           <a href="#map">Map</a>
-          <a href="https://bedtimecreation.com/indexmint.html">Mint</a>
+          <a href="https://opensea.io/collection/bedtime-creation-1" target="_blank" rel="noreferrer">Buy on OpenSea</a>
+          <a href="https://opensea.io/collection/bedtime-creations-companions" target="_blank" rel="noreferrer">Minted out — find Companions on OpenSea</a>
           <a href="https://tokenthread.io" target="_blank" rel="noreferrer">Merch store</a>
         </nav>
       </div>

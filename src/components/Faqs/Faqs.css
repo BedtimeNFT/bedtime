@@ -33,6 +33,12 @@
   padding: 10px 20px;
   text-align: center;
 }
+.faq-answer .btn {
+  margin: 12px auto 8px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
 .faq-item .faq-question {
   display: flex;
   justify-content: center;

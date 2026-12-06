@@ -1,8 +1,6 @@
 import React from "react";
 import "./Merch.css";
-import PortraitA from "../../assets/1.webp";
-import PortraitB from "../../assets/7.webp";
-import PortraitC from "../../assets/14.webp";
+import { STORE_PRODUCTS, STORE_URL } from "../../data/storeProducts";
 
 const Merch = () => {
   return (
@@ -14,15 +12,28 @@ const Merch = () => {
           Gaming merch from Bedtime Creations: hoodies, tees, mugs, pajamas,
           and more. The shop lives on tokenthread.io.
         </p>
-        <a className="btn" href="https://tokenthread.io" target="_blank" rel="noreferrer">
-          Shop the store
-        </a>
       </div>
-      <div className="merch-art">
-        <img src={PortraitA} alt="Bedtime Creations character" width={1200} height={1200} loading="lazy" decoding="async" />
-        <img src={PortraitB} alt="Bedtime Creations character" width={1200} height={1200} loading="lazy" decoding="async" />
-        <img className="merch-wide" src={PortraitC} alt="Bedtime Creations character" width={1200} height={1200} loading="lazy" decoding="async" />
-      </div>
+      <ul className="merch-grid">
+        {STORE_PRODUCTS.map((product) => (
+          <li key={product.url}>
+            <a href={product.url} target="_blank" rel="noopener noreferrer">
+              <img
+                src={product.image}
+                alt={product.title}
+                width={800}
+                height={800}
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="merch-title">{product.title}</span>
+              <span className="merch-price">{product.price}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a className="btn" href={STORE_URL} target="_blank" rel="noopener noreferrer">
+        Shop the store
+      </a>
     </section>
   );
 };

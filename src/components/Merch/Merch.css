@@ -1,21 +1,77 @@
-
-.merch { display: grid; grid-template-columns: 1fr 1.05fr; gap: 32px; align-items: center; max-width: 1080px; margin: 0 auto; }
-.merch-copy .kicker, .merch-copy h2, .merch-copy p { text-align: left; }
-.merch-copy p { margin: 12px 0 8px; color: #1d3148; font-size: 1.08rem; line-height: 1.55; }
-.merch-art { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.merch-art img {
-  width: 100%;
-  height: 240px;
-  object-fit: cover;
-  object-position: center 18%;
-  border: 2px solid #1c355f;
-  border-radius: 22px;
-  background: #fff;
+.merch {
+  max-width: 1080px;
+  margin: 0 auto;
+  text-align: center;
 }
-.merch-wide { grid-column: 1 / -1; height: 220px !important; }
-@media (max-width: 800px) {
-  .merch { grid-template-columns: 1fr; }
-  .merch-copy .kicker, .merch-copy h2, .merch-copy p { text-align: center; }
-  .merch-copy .btn { display: flex; margin-left: auto; margin-right: auto; }
-  .merch-art img { height: 200px; }
+
+.merch-copy p {
+  max-width: 640px;
+  margin: 12px auto 0;
+  color: #1d3148;
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+
+.merch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 28px 0 8px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.merch-grid a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: #14233d;
+  text-decoration: none;
+  border: 2px solid #1c355f;
+  border-radius: 18px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.merch-grid a:hover,
+.merch-grid a:focus-visible {
+  outline: 3px solid #0c6e93;
+  outline-offset: 2px;
+}
+
+.merch-grid img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #e7f7ff;
+}
+
+.merch-title,
+.merch-price {
+  display: block;
+  padding: 0 12px;
+  font-family: "Nunito", sans-serif;
+}
+
+.merch-title {
+  margin-top: 10px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.merch-price {
+  margin: 6px 0 12px;
+  color: #1d4e89;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .merch-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 420px) {
+  .merch-grid { gap: 10px; }
+  .merch-title { font-size: 0.92rem; }
 }

@@ -52,7 +52,7 @@ const Header = () => {
             </HolderLink>
           </li>
           <li>
-            <a className="nav-merch" href="https://tokenthread.io" target="_blank" rel="noreferrer">
+            <a className="nav-merch" href="#merch" onClick={close}>
               Merch
             </a>
           </li>

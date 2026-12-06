@@ -35,10 +35,10 @@ const News = () => {
           the Ultra Kingdoms multiverse.
         </p>
         <div className="news-actions">
-          <a className="btn" href={STEAM_URL}>
+          <a className="btn" href={STEAM_URL} target="_blank" rel="noopener noreferrer">
             Steam page
           </a>
-          <a className="btn btn-secondary" href={PLAY_URL}>
+          <a className="btn btn-secondary" href={PLAY_URL} target="_blank" rel="noopener noreferrer">
             Play in Ultra Kingdoms
           </a>
         </div>

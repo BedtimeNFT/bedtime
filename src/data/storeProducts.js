@@ -1,16 +1,33 @@
-// Featured products from the live TokenThread store.
+// Fallback list used only when the Website Featured collection
+// cannot be loaded or comes back empty.
 //
-// Refresh this list:
-// 1. Fetch https://tokenthread.io/products.json?limit=250
-// 2. Keep about 8 Bedtime Creations products. Prefer gaming merch:
-//    hoodies, tees, pajamas, then mugs.
-// 3. Skip anything that looks like a test, a draft, or a blank catalog item,
-//    and skip anything with a zero price.
-// 4. For each product save title, price (lowest variant, as $0.00),
-//    the first Shopify CDN image, and
-//    https://tokenthread.io/products/<handle>.
+// To change featured merch, add/remove/reorder products in the Shopify collection Website Featured.
 
 export const STORE_URL = "https://tokenthread.io";
+
+export const FEATURED_COLLECTION_URL =
+  "https://tokenthread.io/collections/website-featured/products.json?limit=8";
+
+export function productsFromCollection(data) {
+  const products = data && Array.isArray(data.products) ? data.products : [];
+  return products
+    .slice(0, 8)
+    .map((product) => {
+      const prices = (product.variants || [])
+        .map((variant) => Number(variant.price))
+        .filter((price) => Number.isFinite(price));
+      const image = product.images && product.images[0] && product.images[0].src;
+      if (!product.title || !product.handle || !image || prices.length === 0) return null;
+      const lowest = Math.min(...prices);
+      return {
+        title: product.title,
+        price: `$${lowest.toFixed(2)}`,
+        image,
+        url: `https://tokenthread.io/products/${product.handle}`,
+      };
+    })
+    .filter(Boolean);
+}
 
 export const STORE_PRODUCTS = [
   {

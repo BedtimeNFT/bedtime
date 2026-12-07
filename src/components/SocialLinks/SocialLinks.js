@@ -42,9 +42,9 @@ const LINKS = [
   },
 ];
 
-const SocialLinks = ({ className = "" }) => (
+const SocialLinks = ({ className = "", hideOpenSea = false }) => (
   <div className={`social-row ${className}`.trim()}>
-    {LINKS.map(({ href, label, Icon }) => (
+    {LINKS.filter(({ href }) => !(hideOpenSea && href.includes("opensea.io"))).map(({ href, label, Icon }) => (
       <a
         key={href}
         href={href}

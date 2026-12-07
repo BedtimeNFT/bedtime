@@ -3,6 +3,7 @@ import "./Header.css";
 import LogoBoy from "../../assets/Logo_Boy.webp";
 import SocialLinks from "../SocialLinks/SocialLinks";
 import HolderLink from "../HolderPortal/HolderLink";
+import OpenSeaMarketMenu from "./OpenSeaMarketMenu";
 
 const NAV = [
   { href: "#home", label: "Home" },
@@ -42,9 +43,7 @@ const Header = () => {
             </li>
           ))}
           <li>
-            <a href="https://opensea.io/collection/bedtime-creation-1" target="_blank" rel="noreferrer">
-              Buy on OpenSea
-            </a>
+            <OpenSeaMarketMenu onActivate={close} />
           </li>
           <li>
             <HolderLink className="nav-holders" onActivate={close}>
@@ -57,9 +56,9 @@ const Header = () => {
             </a>
           </li>
         </ul>
-        <SocialLinks className="social-row-menu" />
+        <SocialLinks className="social-row-menu" hideOpenSea />
       </nav>
-      <SocialLinks className="social-row-desktop" />
+      <SocialLinks className="social-row-desktop" hideOpenSea />
     </header>
   );
 };

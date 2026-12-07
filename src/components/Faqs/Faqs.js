@@ -20,13 +20,14 @@ const faqData = [
   },
   {
     question: " How can I get a Bedtime Creations Companion? ",
-    answer:
-      "You can mint a Companion here on the Bedtime website by going to the Mint page from the menu. After you mint, they will be available to see on MagicEden or OpenSea and other secondary market NFT platforms. ",
+    answer: "Bedtime Creations Companions, 1,000 total, are minted out.",
+    href: "https://opensea.io/collection/bedtime-creations-companions",
+    linkLabel: "Minted out — find Companions on OpenSea",
   },
   {
-    question: "  What is the Companion mint price and supply? ",
+    question: " How many NFTs are in the live collection? ",
     answer:
-      "The price of a Companion mint is 1 ETH. If you mint 5 you will get one free. The collection consists of 1,000 total. There are 3 rarity types with 600 Emeralds, 350 Rubys, and only 50 Diamond Companions. ",
+      "The live Bedtime Creations collection is 3,001 NFTs. Some were burned.",
   },
   // Add more FAQ entries as needed
 ];
@@ -39,7 +40,7 @@ const Faqs = () => {
   };
 
   return (
-    <div className="storybg">
+    <div className="storybg" id="faq">
       <h2
         data-aos="fade-up"
         data-aos-duration="1000"
@@ -64,6 +65,11 @@ const Faqs = () => {
             {activeIndex === index && (
               <div className="faq-answer">
                 <p>{faq.answer}</p>
+                {faq.href && (
+                  <a className="btn" href={faq.href} target="_blank" rel="noreferrer">
+                    {faq.linkLabel}
+                  </a>
+                )}
               </div>
             )}
           </div>

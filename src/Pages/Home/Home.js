@@ -1,10 +1,13 @@
 import React from "react";
 import Header from "../../components/Header/Header";
 import Hero from "../../components/Hero/Hero";
+import News from "../../components/News/News";
+import Merch from "../../components/Merch/Merch";
 import Video from "../../components/Video/Video";
 import Story from "../../components/Story/Story";
 import Map from "../../components/Map/Map";
 import Properties from "../../components/Properties/Properties";
+import Holders from "../../components/Holders/Holders";
 import Creations from "../../components/Creations/Creations";
 import Team from "../../components/Team/Team";
 import Faqs from "../../components/Faqs/Faqs";
@@ -18,11 +21,14 @@ const Home = () => {
     <div>
       <Header />
       <Hero />
+      <News />
+      <Merch />
       <Video />
       <Story />
       <Map />
       <ImageSlider />
       <Properties />
+      <Holders />
       <Creations />
       <Team />
       <Faqs />

@@ -13,27 +13,27 @@ import RightArrow from "../../assets/rightArrow.svg";
 import Arrow from "../../assets/arrow.svg";
 
 // Images
-import CreationSlide1 from "../../assets/1.png";
-import CreationSlide2 from "../../assets/2.png";
-import CreationSlide3 from "../../assets/3.png";
-import CreationSlide4 from "../../assets/4.png";
-import CreationSlide5 from "../../assets/5.png";
-import CreationSlide6 from "../../assets/6.png";
-import CreationSlide7 from "../../assets/7.png";
-import CreationSlide8 from "../../assets/8.png";
-import CreationSlide9 from "../../assets/9.png";
-import CreationSlide10 from "../../assets/10.png";
-import CreationSlide11 from "../../assets/11.png";
-import CreationSlide12 from "../../assets/12.png";
-import CreationSlide13 from "../../assets/13.png";
-import CreationSlide14 from "../../assets/14.png";
-import CreationSlide15 from "../../assets/15.png";
+import CreationSlide1 from "../../assets/1.webp";
+import CreationSlide2 from "../../assets/2.webp";
+import CreationSlide3 from "../../assets/3.webp";
+import CreationSlide4 from "../../assets/4.webp";
+import CreationSlide5 from "../../assets/5.webp";
+import CreationSlide6 from "../../assets/6.webp";
+import CreationSlide7 from "../../assets/7.webp";
+import CreationSlide8 from "../../assets/8.webp";
+import CreationSlide9 from "../../assets/9.webp";
+import CreationSlide10 from "../../assets/10.webp";
+import CreationSlide11 from "../../assets/11.webp";
+import CreationSlide12 from "../../assets/12.webp";
+import CreationSlide13 from "../../assets/13.webp";
+import CreationSlide14 from "../../assets/14.webp";
+import CreationSlide15 from "../../assets/15.webp";
 
 // Slides Data
 const slideData = [
   {
     id: 1,
-    heading: " Woodlander",
+    heading: "Woodlanders",
     image: CreationSlide1,
   },
   {
@@ -43,7 +43,7 @@ const slideData = [
   },
   {
     id: 3,
-    heading: "Frostmen",
+    heading: "Frostlanders",
     image: CreationSlide3,
   },
   {
@@ -53,12 +53,12 @@ const slideData = [
   },
   {
     id: 5,
-    heading: "Mystic",
+    heading: "Mystics",
     image: CreationSlide5,
   },
   {
     id: 6,
-    heading: "Woodlander",
+    heading: "Woodlanders",
     image: CreationSlide6,
   },
   {
@@ -68,7 +68,7 @@ const slideData = [
   },
   {
     id: 8,
-    heading: "Frostmen",
+    heading: "Frostlanders",
     image: CreationSlide8,
   },
   {
@@ -78,12 +78,12 @@ const slideData = [
   },
   {
     id: 10,
-    heading: "Mystic",
+    heading: "Mystics",
     image: CreationSlide10,
   },
   {
     id: 11,
-    heading: "Woodlander",
+    heading: "Woodlanders",
     image: CreationSlide11,
   },
   {
@@ -93,7 +93,7 @@ const slideData = [
   },
   {
     id: 13,
-    heading: "Frostmen",
+    heading: "Frostlanders",
     image: CreationSlide13,
   },
   {
@@ -103,7 +103,7 @@ const slideData = [
   },
   {
     id: 15,
-    heading: "Mystic",
+    heading: "Mystics",
     image: CreationSlide15,
   },
 ];
@@ -170,7 +170,7 @@ const Creations = () => {
                   </div>
                 </div>
                 <div className="slide-Image-container">
-                  <img src={slide.image} alt={slide.heading} loading="lazy" className="slide-Image" />
+                  <img src={slide.image} alt={slide.heading} width={1200} height={1200} loading="lazy" decoding="async" className="slide-Image" />
                 </div>
               </div>
             </div>

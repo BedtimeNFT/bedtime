@@ -1,0 +1,66 @@
+.social-row {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.social-row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #3e7eab;
+  background: transparent;
+  text-decoration: none;
+}
+
+.social-row a:hover,
+.social-row a:focus-visible {
+  background: rgba(62, 126, 171, 0.14);
+  color: #2f6a94;
+}
+
+.social-row svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.social-row-footer a {
+  color: #e7f7ff;
+}
+
+.social-row-footer a:hover,
+.social-row-footer a:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.social-row-menu {
+  display: none;
+  margin: 8px 8px 4px;
+  padding-top: 8px;
+}
+
+.social-row-menu a {
+  width: 44px;
+  height: 44px;
+}
+
+.social-row-menu svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 980px) {
+  .social-row-desktop {
+    display: none;
+  }
+
+  .site-nav.open .social-row-menu {
+    display: flex;
+  }
+}

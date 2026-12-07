@@ -4,7 +4,7 @@ import AOS from "aos";
 
 
 // Images & Video
-import PlayIcon from "../../assets/play-icon.png";
+import PlayIcon from "../../assets/play-icon.webp";
 import FinalAnimationVideo from "../../assets/finalanimation.a7feb23f.mp4";
 
 const Video = () => {
@@ -51,6 +51,10 @@ const Video = () => {
             className="PlayIcon"
             src={PlayIcon}
             alt="Play Icon"
+            width={160}
+            height={160}
+            loading="lazy"
+            decoding="async"
             onClick={handlePlayClick}
           />
         )}

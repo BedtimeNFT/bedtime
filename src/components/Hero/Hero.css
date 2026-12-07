@@ -1,4 +1,5 @@
 .banner {
+  position: relative;
   height: 120vh;
 }
 .bannercenter {
@@ -12,19 +13,66 @@
 .logonav {
   position: absolute;
   width: 150px;
+  height: auto;
+  aspect-ratio: 1;
   left: 4%;
 }
-.musicbtn {
+.music-dock {
   position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.musicbtn {
   cursor: pointer;
   background-color: transparent;
   border: 0;
-  top: 4%;
-  right: 15%;
-  z-index: 100000;
+  padding: 0;
+  line-height: 0;
+  border-radius: 999px;
+}
+.musicbtn.is-on {
+  box-shadow: 0 0 0 3px rgba(255, 217, 0, 0.95);
+}
+.now-playing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #14233d;
+  font-family: "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.now-playing span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.now-playing button {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: #14233d;
+  color: #fff;
+  font-family: "Nunito", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  min-height: 28px;
+  padding: 0 8px;
+  cursor: pointer;
 }
 .banerimg2 {
   width: 90%;
+  height: auto;
+  aspect-ratio: 1800 / 1200;
   z-index: 21;
   margin: 0;
   position: absolute;
@@ -42,6 +90,8 @@
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
   width: 45%;
+  height: auto;
+  aspect-ratio: 2000 / 993;
 }
 .bannerdisc {
   z-index: 21;
@@ -60,13 +110,13 @@
 
 @media (max-width: 750px) {
   .banner {
-    height: 100vh;
+    height: 540px;
   }
   .bannerdisc {
-    width: 80%;
-    top: 65%;
+    width: 90%;
+    top: 62%;
     text-align: center;
-    font-size: 15px;
+    font-size: 16px;
   }
   .banerimg3 {
     overflow-x: hidden;
@@ -79,19 +129,22 @@
     object-fit: cover;
   }
   .banerimg {
-    top: 25%;
+    top: 28%;
   }
   .banerimg2 {
-    top: 25%;
+    top: 28%;
   }
   .logonav {
     width: 100px;
     top: 5%;
     left: 5%;
   }
-  .musicbtn {
-    top: 7.5%;
-    right: 15%;
-    z-index: 1000;
+  .music-dock {
+    top: 12px;
+    right: 12px;
+  }
+  .now-playing {
+    max-width: 230px;
+    font-size: 11px;
   }
 }

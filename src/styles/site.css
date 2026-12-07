@@ -1,0 +1,32 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap");
+.section, #story, #map, #factions, #team, #faq, #holders { scroll-margin-top: 76px; }
+.section { padding: 64px 20px; }
+.kicker {
+  margin-bottom: 8px; color: #1d4e89; font-family: "Nunito", sans-serif; font-size: 0.78rem;
+  font-weight: 800; letter-spacing: 0.16em; text-align: center; text-transform: uppercase;
+}
+.lede {
+  max-width: 740px; margin: 10px auto 0; color: #1d3148; font-family: "Nunito", sans-serif;
+  font-size: 1.08rem; line-height: 1.55; text-align: center;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 14px;
+  padding: 0 20px; border: 2px solid #14233d; border-radius: 999px; background: #14233d; color: #fff;
+  font-family: "DynaPuff", sans-serif; font-weight: 700; text-decoration: none;
+}
+.btn:hover, .btn:focus-visible { background: #ff6d54; color: #14233d; }
+.site-footer { background: #0c6e93; color: #fff; }
+.footer-scene { display: block; width: 100%; height: min(40vw, 380px); object-fit: cover; object-position: center 18%; }
+.footer-panel { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; max-width: 1080px; margin: 0 auto; padding: 32px 20px 48px; }
+.footer-brand { margin-bottom: 8px; font-family: "DynaPuff", sans-serif; font-size: 1.5rem; }
+.footer-panel p, .footer-links a { color: #e7f7ff; font-family: "Nunito", sans-serif; line-height: 1.5; }
+.footer-links { display: flex; flex-direction: column; gap: 8px; }
+.footer-links a { font-weight: 800; text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; }
+.social-row-footer { margin-top: 16px; }
+@media (max-width: 800px) {
+  .section { padding: 42px 16px; }
+  .footer-panel { grid-template-columns: 1fr; }
+  .bannerdisc { width: 88% !important; font-size: 16px !important; z-index: 30; }
+}

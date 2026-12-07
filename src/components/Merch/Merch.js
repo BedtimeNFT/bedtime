@@ -1,8 +1,25 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./Merch.css";
-import { STORE_PRODUCTS, STORE_URL } from "../../data/storeProducts";
+import { FEATURED_COLLECTION_URL, STORE_PRODUCTS, STORE_URL, productsFromCollection } from "../../data/storeProducts";
 
 const Merch = () => {
+  const [products, setProducts] = useState(STORE_PRODUCTS);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(FEATURED_COLLECTION_URL)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const featured = productsFromCollection(data);
+        if (featured.length > 0) setProducts(featured);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section className="merch section" id="merch">
       <div className="merch-copy">
@@ -14,7 +31,7 @@ const Merch = () => {
         </p>
       </div>
       <ul className="merch-grid">
-        {STORE_PRODUCTS.map((product) => (
+        {products.map((product) => (
           <li key={product.url}>
             <a href={product.url} target="_blank" rel="noopener noreferrer">
               <img

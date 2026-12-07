@@ -7,28 +7,18 @@
   border-radius: 0;
   box-shadow: none;
 }
-.news-feature::before, .news-grid article::before {
-  content: "";
+.news-cloud {
   position: absolute;
   z-index: -1;
-  left: -28px;
-  right: -28px;
-  top: -34px;
-  bottom: -34px;
-  background-repeat: no-repeat;
-  background-image:
-    radial-gradient(circle at 18% 34px, #ffffff 26px, transparent 27px),
-    radial-gradient(circle at 42% 34px, #ffffff 30px, transparent 31px),
-    radial-gradient(circle at 66% 34px, #ffffff 28px, transparent 29px),
-    radial-gradient(circle at 88% 34px, #ffffff 24px, transparent 25px),
-    radial-gradient(circle at 22% calc(100% - 34px), #ffffff 24px, transparent 25px),
-    radial-gradient(circle at 50% calc(100% - 34px), #ffffff 28px, transparent 29px),
-    radial-gradient(circle at 78% calc(100% - 34px), #ffffff 24px, transparent 25px),
-    radial-gradient(circle at 28px 42%, #ffffff 22px, transparent 23px),
-    radial-gradient(circle at calc(100% - 28px) 58%, #ffffff 22px, transparent 23px),
-    linear-gradient(#ffffff, #ffffff);
-  background-size: auto, auto, auto, auto, auto, auto, auto, auto, auto, calc(100% - 56px) calc(100% - 68px);
-  background-position: center;
+  left: -18px;
+  right: -18px;
+  top: -28px;
+  bottom: -24px;
+  width: calc(100% + 36px);
+  height: calc(100% + 52px);
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 0 rgba(28, 53, 95, 0.08));
 }
 .news-feature { max-width: 820px; margin: 28px auto 16px; padding: 26px; text-align: left; }
 .news-feature p.news-date {
@@ -57,17 +47,5 @@
 @media (max-width: 700px) {
   .news-grid { grid-template-columns: 1fr; }
   .news-feature, .news-grid article { padding: 18px; }
-  .news-feature::before, .news-grid article::before {
-    left: -18px;
-    right: -18px;
-    top: -24px;
-    bottom: -24px;
-    background-image:
-      radial-gradient(circle at 30% 24px, #ffffff 18px, transparent 19px),
-      radial-gradient(circle at 68% 24px, #ffffff 20px, transparent 21px),
-      radial-gradient(circle at 32% calc(100% - 24px), #ffffff 16px, transparent 17px),
-      radial-gradient(circle at 70% calc(100% - 24px), #ffffff 18px, transparent 19px),
-      linear-gradient(#ffffff, #ffffff);
-    background-size: auto, auto, auto, auto, calc(100% - 36px) calc(100% - 48px);
-  }
+  .news-cloud { left: -12px; right: -12px; top: -18px; bottom: -16px; width: calc(100% + 24px); height: calc(100% + 34px); }
 }

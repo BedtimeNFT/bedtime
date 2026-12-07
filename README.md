@@ -2,6 +2,8 @@
 
 To change featured merch, add/remove/reorder products in the Shopify collection Website Featured.
 
+Songs live in John's Google Drive folder 'Bedtime Website Music/web', public-link. To add a song, add its file id in `src/data/playlist.js`.
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts

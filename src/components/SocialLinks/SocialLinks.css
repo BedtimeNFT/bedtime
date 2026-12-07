@@ -12,15 +12,15 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  color: #14233d;
+  color: #3e7eab;
   background: transparent;
   text-decoration: none;
 }
 
 .social-row a:hover,
 .social-row a:focus-visible {
-  background: rgba(20, 35, 61, 0.08);
-  color: #14233d;
+  background: rgba(62, 126, 171, 0.14);
+  color: #2f6a94;
 }
 
 .social-row svg {

@@ -51,10 +51,51 @@
   font-weight: 800;
   line-height: 1.2;
 }
-.now-playing span {
+.now-playing-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.now-playing-info:hover .now-playing-title,
+.now-playing-info:focus-visible .now-playing-title {
+  text-decoration: underline;
+}
+.now-playing-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1d4e89;
+}
+.now-playing-title,
+.now-playing-artist {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.now-playing-artist {
+  font-weight: 700;
+  opacity: 0.8;
+}
+.music-page-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #14233d;
+  font-family: "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.music-page-link:hover,
+.music-page-link:focus-visible {
+  background: #14233d;
+  color: #fff;
 }
 .now-playing button {
   flex: none;

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import "./Hero.css";
 
 // Images
@@ -24,7 +25,8 @@ function shuffle(tracks) {
 
 const Hero = () => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [nowPlaying, setNowPlaying] = useState("");
+  const [currentTrack, setCurrentTrack] = useState(null);
+  const nowPlaying = currentTrack ? currentTrack.title : "";
   const audioRef = useRef(null);
   const orderRef = useRef([]);
   const indexRef = useRef(-1);
@@ -75,7 +77,7 @@ const Hero = () => {
     clearStall();
     audio.preload = "none";
     audio.src = trackUrl(track.id);
-    setNowPlaying(track.title);
+    setCurrentTrack(track);
     armStall();
     const pending = audio.play();
     if (pending && pending.catch) {
@@ -154,14 +156,28 @@ const Hero = () => {
       <div className="bannercenter">
       <img src={LogoBoy} alt="Logo Boy" className="logonav" width={400} height={400} loading="eager" decoding="async" />
         <div className="music-dock">
-          {nowPlaying ? (
+          {currentTrack ? (
             <div className="now-playing">
-              <span title={`Now playing: ${nowPlaying}`}>Now playing: {nowPlaying}</span>
+              <Link
+                to="/music"
+                className="now-playing-info"
+                title={`Now playing: ${currentTrack.title}${currentTrack.artist ? ` by ${currentTrack.artist}` : ""}. See all songs`}
+              >
+                <span className="now-playing-label">Now playing</span>
+                <span className="now-playing-title">{currentTrack.title}</span>
+                {currentTrack.artist ? (
+                  <span className="now-playing-artist">{currentTrack.artist}</span>
+                ) : null}
+              </Link>
               <button type="button" onClick={skip} aria-label="Next song">
                 Next
               </button>
             </div>
-          ) : null}
+          ) : (
+            <Link to="/music" className="music-page-link" aria-label="Open the Music page">
+              Music
+            </Link>
+          )}
           <button
             className={isPlaying ? "musicbtn is-on" : "musicbtn"}
             type="button"

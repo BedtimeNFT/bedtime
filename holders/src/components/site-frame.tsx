@@ -35,7 +35,7 @@ export function SiteFrame({
       </div>
 
       <header className="sticky top-0 z-30 bg-[#bfeafd]/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
           <Link href={embed ? "/embed" : "/"} className="flex min-w-0 items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -43,11 +43,32 @@ export function SiteFrame({
               alt=""
               className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
             />
-            <span className="truncate text-lg font-bold tracking-wide text-primary sm:text-xl">
-              Bedtime
+            <span className="text-lg font-bold leading-tight tracking-wide text-primary sm:text-xl">
+              Bedtime Creations
             </span>
           </Link>
-          <div className="flex items-center gap-2">
+          {embed ? null : (
+            <nav className="order-last flex w-full flex-wrap gap-2 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">
+              {links.map((link) =>
+                link.external ? (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    className="nav-pill shrink-0 text-sm"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link key={link.label} href={link.href} className="nav-pill shrink-0 text-sm" aria-current="page">
+                    {link.label}
+                  </Link>
+                ),
+              )}
+            </nav>
+          )}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             {embed ? (
               <Link
                 href="/"
@@ -61,34 +82,14 @@ export function SiteFrame({
           </div>
         </div>
         {embed ? (
-          <p className="px-4 pt-2 text-center text-sm text-[#0c6e93] sm:hidden">
+          <p className="px-4 pb-2 text-center text-sm text-[#0c6e93] sm:hidden">
             On a phone,{" "}
             <Link href="/" target="_top" className="font-semibold text-primary underline">
               open the full page
             </Link>{" "}
             so your wallet can pop up.
           </p>
-        ) : (
-          <nav className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 pt-2 pb-1">
-            {links.map((link) =>
-              link.external ? (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="nav-pill shrink-0 text-sm"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {link.label}
-                </a>
-              ) : (
-                <Link key={link.label} href={link.href} className="nav-pill shrink-0 text-sm" aria-current="page">
-                  {link.label}
-                </Link>
-              ),
-            )}
-          </nav>
-        )}
+        ) : null}
       </header>
 
       <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28">{children}</main>

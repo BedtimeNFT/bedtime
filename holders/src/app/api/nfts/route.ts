@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { NextResponse } from "next/server";
 
 import { listCreations } from "@/server/catalog";
@@ -5,6 +6,7 @@ import { clientKey, GateError, rateLimit } from "@/server/errors";
 import { parseAddress } from "@/server/ownership";
 
 export async function GET(request: Request) {
+  await connection();
   try {
     rateLimit(clientKey(request, "nfts"));
     const url = new URL(request.url);

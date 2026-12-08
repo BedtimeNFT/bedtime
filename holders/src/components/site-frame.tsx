@@ -98,9 +98,6 @@ export function SiteFrame({
         <footer className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 pb-10 text-center text-sm text-[#0c6e93]">
           <p>A studio for Bedtime Creations in the Lucid Realm.</p>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
-            <Link href="/add-to-site" className="font-semibold text-primary underline-offset-4 hover:underline">
-              Add this to the website
-            </Link>
             <a className="underline-offset-4 hover:underline" href={STORY_SITE}>
               bedtimecreations.com
             </a>

@@ -6,12 +6,12 @@ import HolderLink from "../HolderPortal/HolderLink";
 import OpenSeaMarketMenu from "./OpenSeaMarketMenu";
 
 const NAV = [
-  { href: "#home", label: "Home" },
-  { href: "#news", label: "News" },
-  { href: "#story", label: "Story" },
-  { href: "#factions", label: "Factions" },
-  { href: "#map", label: "Map" },
-  { href: "#team", label: "Team" },
+  { href: "/#home", label: "Home" },
+  { href: "/#news", label: "News" },
+  { href: "/#story", label: "Story" },
+  { href: "/#factions", label: "Factions" },
+  { href: "/#map", label: "Map" },
+  { href: "/#team", label: "Team" },
 ];
 
 const Header = () => {
@@ -20,7 +20,7 @@ const Header = () => {
 
   return (
     <header className="site-header">
-      <a className="brand-lockup" href="#home" onClick={close}>
+      <a className="brand-lockup" href="/#home" onClick={close}>
         <img src={LogoBoy} alt="" width={400} height={400} className="brand-mark" />
         <span>Bedtime Creations</span>
       </a>
@@ -51,7 +51,7 @@ const Header = () => {
             </HolderLink>
           </li>
           <li>
-            <a className="nav-merch" href="#merch" onClick={close}>
+            <a className="nav-merch" href="/#merch" onClick={close}>
               Merch
             </a>
           </li>

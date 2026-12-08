@@ -47,7 +47,7 @@ const Header = () => {
           </li>
           <li>
             <HolderLink className="nav-holders" onActivate={close}>
-              Connect Wallet
+              Build Avatar
             </HolderLink>
           </li>
           <li>

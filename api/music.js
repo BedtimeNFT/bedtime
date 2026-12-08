@@ -9,6 +9,27 @@ const { pipeline } = require("stream/promises");
 
 const ID = /^[a-zA-Z0-9_-]{10,80}$/;
 
+// Download file name: keep letters, numbers, spaces and a few safe marks.
+function safeFileName(value) {
+  const cleaned = String(value || "")
+    .replace(/[\r\n"\\/:*?<>|]/g, "")
+    .replace(/[^\x20-\x7E\u00A0-\uFFFF]/g, "")
+    .trim()
+    .slice(0, 120);
+  if (!cleaned) return "bedtime-track.mp3";
+  return /\.mp3$/i.test(cleaned) ? cleaned : `${cleaned}.mp3`;
+}
+
+function fileNameFromDisposition(disposition) {
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition || "");
+  if (!match) return "";
+  try {
+    return decodeURIComponent(match[1]);
+  } catch (error) {
+    return match[1];
+  }
+}
+
 module.exports = async function handler(req, res) {
   const id = String((req.query && req.query.id) || "");
   if (!ID.test(id)) {
@@ -32,6 +53,19 @@ module.exports = async function handler(req, res) {
   if (!type.includes("audio") || !upstream.body) {
     res.status(502).end("Not audio");
     return;
+  }
+
+  // ?download=1 makes the browser save the file instead of playing it inline.
+  const wantsDownload = String((req.query && req.query.download) || "") === "1";
+  if (wantsDownload) {
+    const requested = String((req.query && req.query.name) || "");
+    const fromDrive = fileNameFromDisposition(upstream.headers.get("content-disposition"));
+    const fileName = safeFileName(requested || fromDrive);
+    const asciiName = fileName.replace(/[^\x20-\x7E]/g, "_");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(fileName)}`
+    );
   }
 
   res.status(upstream.status);

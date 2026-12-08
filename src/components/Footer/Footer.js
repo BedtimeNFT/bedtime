@@ -27,10 +27,10 @@ const Footer = () => {
           <SocialLinks className="social-row-footer" />
         </div>
         <nav className="footer-links" aria-label="Footer">
-          <a href="#news">News</a>
-          <a href="#story">Story</a>
-          <a href="#factions">Factions</a>
-          <a href="#map">Map</a>
+          <a href="/#news">News</a>
+          <a href="/#story">Story</a>
+          <a href="/#factions">Factions</a>
+          <a href="/#map">Map</a>
           <a href="https://opensea.io/collection/bedtime-creation-1" target="_blank" rel="noreferrer">Buy on OpenSea</a>
           <a href="https://opensea.io/collection/bedtime-creations-companions" target="_blank" rel="noreferrer">Minted out — find Companions on OpenSea</a>
           <a href="https://tokenthread.io" target="_blank" rel="noreferrer">Merch store</a>

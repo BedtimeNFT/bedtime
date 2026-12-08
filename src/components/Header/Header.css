@@ -60,3 +60,35 @@
   .site-nav a, .site-nav .nav-holders { justify-content: flex-start; min-height: 48px; border-radius: 12px; }
   .site-nav .nav-holders { align-self: flex-start; margin-left: 0; padding: 0 16px; }
 }
+
+/* OpenSea Market dropdown */
+.opensea-menu { position: relative; }
+.site-nav .opensea-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
+  border: 0; border-radius: 999px; background: transparent; color: #14233d;
+  font-family: "DynaPuff", sans-serif; font-weight: 700; font-size: 0.95rem;
+  cursor: pointer; white-space: nowrap;
+}
+.site-nav .opensea-toggle:hover,
+.site-nav .opensea-toggle:focus-visible,
+.site-nav .opensea-toggle[aria-expanded="true"] { background: #14233d; color: #fff; }
+.opensea-caret {
+  width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 6px solid currentColor;
+}
+.opensea-toggle[aria-expanded="true"] .opensea-caret { transform: rotate(180deg); }
+.site-nav ul.opensea-dropdown {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+  min-width: 240px; margin: 0; padding: 6px; list-style: none;
+  background: #fff; border: 2px solid #14233d; border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(20, 35, 61, 0.18);
+}
+.site-nav .opensea-dropdown a { justify-content: flex-start; border-radius: 10px; white-space: nowrap; }
+@media (max-width: 980px) {
+  .site-nav .opensea-toggle { justify-content: flex-start; min-height: 48px; border-radius: 12px; }
+  .site-nav ul.opensea-dropdown {
+    position: static; min-width: 0; margin: 4px 0 4px 16px; padding: 4px;
+    box-shadow: none; background: #fff;
+  }
+}

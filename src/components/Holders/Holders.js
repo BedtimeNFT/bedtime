@@ -19,7 +19,7 @@ const Holders = () => {
         is the base for using it as an avatar in Ultra Kingdoms.
       </p>
       <div className="holders-actions">
-        <HolderLink className="btn">Connect Wallet</HolderLink>
+        <HolderLink className="btn">Build Avatar</HolderLink>
         <a className="btn btn-secondary" href={OPENSEA_COLLECTION} target="_blank" rel="noreferrer">
           Buy on OpenSea
         </a>

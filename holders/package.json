@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start --hostname 0.0.0.0 --port 3847",
     "lint": "eslint",
-    "test": "tsx --test src/server/*.test.ts"
+    "test": "tsx --test src/server/*.test.ts",
+    "test:wallet": "node --test tests/wallet-qr.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -40,5 +41,10 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@rainbow-me/rainbowkit": {
+      "cuer": "0.0.4"
+    }
   }
 }

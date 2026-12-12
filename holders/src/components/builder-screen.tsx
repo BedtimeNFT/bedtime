@@ -3,8 +3,8 @@
 import Link from "next/link";
 
 import { useVerifiedBedtimeNFT } from "@/bedtime";
+import { CharacterBuilder } from "@/components/character-builder";
 import { CreationImage } from "@/components/creation-image";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { openSeaItem, shortAddress } from "@/lib/creation";
@@ -63,7 +63,7 @@ export function BuilderScreen() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,280px)_1fr]" data-testid="builder">
-      <Card className="overflow-hidden border-[3px] border-primary bg-white py-0 ring-0">
+      <Card className="overflow-hidden border-[3px] border-primary bg-white py-0 ring-0 lg:self-start">
         <CreationImage
           name={nft.name}
           image={nft.image}
@@ -98,14 +98,7 @@ export function BuilderScreen() {
             </li>
           ))}
         </ul>
-        <section className="flex min-h-56 flex-col items-center justify-center rounded-[10px] border-[3px] border-dashed border-primary bg-white/80 px-6 py-10 text-center">
-          <Badge variant="secondary">Placeholder</Badge>
-          <h2 className="story-title mt-3 text-2xl font-bold">Builder goes here</h2>
-          <p className="mt-2 max-w-md text-[#0c6e93]">
-            The character builder will use this verified Creation — the artwork, the traits, and
-            the wallet that holds it.
-          </p>
-        </section>
+        <CharacterBuilder nft={nft} token={token ?? ""} />
       </div>
     </div>
   );

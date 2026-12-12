@@ -12,7 +12,7 @@ export const PIECE_CATEGORIES = [
 
 export type PieceCategory = (typeof PIECE_CATEGORIES)[number];
 
-export const POSE_NAMES = ["idle", "walk", "attack", "victory"] as const;
+export const POSE_NAMES = ["idle", "walk", "run"] as const;
 
 export type PoseName = (typeof POSE_NAMES)[number];
 
@@ -44,7 +44,8 @@ export type AssetManifest = {
   version: 1;
   defaultFaction: string;
   skeletonKey: string | null;
-  animationKeys: Partial<Record<PoseName, string>>;
+  /** Idle clip per faction. Walk and Run are clips inside every body GLB. */
+  idleKeys: Record<string, string>;
   pieces: Record<PieceCategory, Record<string, string>>;
   backgrounds: Record<string, string>;
 };
@@ -167,14 +168,7 @@ export function parseManifest(raw: unknown): AssetManifest | null {
     pieces[category] = stringMap(source[category]) ?? {};
   }
 
-  const animationKeys: AssetManifest["animationKeys"] = {};
-  if (record.animationKeys && typeof record.animationKeys === "object" && !Array.isArray(record.animationKeys)) {
-    const anims = record.animationKeys as Record<string, unknown>;
-    for (const pose of POSE_NAMES) {
-      const key = safeKey(anims[pose]);
-      if (key) animationKeys[pose] = key;
-    }
-  }
+  const idleKeys = stringMap(record.idleKeys) ?? {};
 
   const backgrounds: Record<string, string> = {};
   const backgroundMap = stringMap(record.backgrounds);
@@ -194,7 +188,7 @@ export function parseManifest(raw: unknown): AssetManifest | null {
     version: 1,
     defaultFaction,
     skeletonKey: safeKey(record.skeletonKey),
-    animationKeys,
+    idleKeys,
     pieces,
     backgrounds,
   };
@@ -252,10 +246,8 @@ export function resolvePieces(traits: Record<string, string>, manifest: AssetMan
     pieces.push({ category, trait, key });
   }
 
-  const animationKeys = POSE_NAMES.flatMap((pose) => {
-    const key = manifest.animationKeys[pose];
-    return key ? [{ pose, key }] : [];
-  });
+  const idleKey = manifest.idleKeys[faction];
+  const animationKeys = idleKey ? [{ pose: "idle" as const, key: idleKey }] : [];
 
   return {
     faction,

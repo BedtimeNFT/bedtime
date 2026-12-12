@@ -2,7 +2,7 @@
 
 The builder on `/builder` assembles one character in the browser from the verified NFT. Traits cannot be swapped. Each piece is a GLB that shares one rig. Files live in a **private** DigitalOcean Space (S3-compatible, region `nyc3`). The browser never sees the Space keys. A verified holder session gets short-lived download links, and the first complete build is saved back to the bucket so the next visit loads one file.
 
-Until `SPACES_KEY`, `SPACES_SECRET`, and `SPACES_BUCKET` are set, the page shows a built-in preview made of simple meshes on that same skeleton. The preview still plays idle, walk, attack, and victory, and the PNG and GLB buttons still work.
+Until `SPACES_KEY`, `SPACES_SECRET`, and `SPACES_BUCKET` are set, the page shows a built-in preview made of simple meshes on that same skeleton. The preview still plays idle, walk, and run, and the PNG and GLB buttons still work.
 
 ## Environment variables
 
@@ -37,11 +37,9 @@ Upload one JSON file at `manifest.json` (or whatever `SPACES_MANIFEST_KEY` names
   "version": 1,
   "defaultFaction": "kingdom",
   "skeletonKey": "rigs/ultra-kingdoms.glb",
-  "animationKeys": {
-    "idle": "anims/idle.glb",
-    "walk": "anims/walk.glb",
-    "attack": "anims/attack.glb",
-    "victory": "anims/victory.glb"
+  "idleKeys": {
+    "kingdom": "anims/kingdom/idle.glb",
+    "Frostlanders": "anims/frostlanders/idle.glb"
   },
   "pieces": {
     "body": {
@@ -79,7 +77,9 @@ Faction comes from a trait named `Faction`, `Kingdom`, or `Ultra Kingdom`. If th
 
 Values `None`, `Empty`, and `N/A` mean that slot is intentionally empty. It is not listed as missing.
 
-`skeletonKey` and `animationKeys` are optional. Leave them out until those files are uploaded. A missing file is skipped, the rest of the character still shows, and the holder sees a short note. A partial character is not saved to the cache.
+`skeletonKey` and `idleKeys` are optional. Leave a faction out of `idleKeys` until that idle file is uploaded. A missing file is skipped, the rest of the character still shows, and the holder sees a short note. A partial character is not saved to the cache.
+
+`idleKeys` maps a faction name to that faction's idle GLB. Walk and Run are not separate files: every body GLB includes clips named Walk and Run. The picker is Idle, Walk, and Run.
 
 `backgrounds` maps the Background trait to a `#RGB` or `#RRGGBB` color behind the viewer. The downloaded PNG is transparent either way.
 
@@ -94,7 +94,7 @@ Every skinned piece uses the **same rest pose** and these bone names:
 - Standard binary glTF (`.glb`). No Draco, Meshopt, or KTX2.
 - The body GLB should include the skeleton. `skeletonKey`, when set, is a rig-only file: its meshes are hidden and the body is bound onto it.
 - Clothes, eyes, mouth, helmet, staff, and shield are either skinned to those bone names, or plain meshes. Plain meshes can set glTF node `extras.attachBone` to a bone name. If they do not, the category defaults above are used.
-- Clips are named `Idle`, `Walk`, `Attack`, and `Victory` (any case, extra words allowed, such as `Walk_Cycle`). They can live on the body file. `animationKeys` is only for separate animation files. Tracks may use the bone names above or a Mixamo prefix (`mixamorig:Hips`); the loader strips that prefix when the leaf name matches.
+- The body GLB includes clips named `Walk` and `Run`. Idle is a separate file per faction, listed in `idleKeys`, with a clip named `Idle`. Names are case-insensitive, and extra words are fine (`Walk_Cycle`). Tracks may use the bone names above or a Mixamo prefix (`mixamorig:Hips`); the loader strips that prefix when the leaf name matches.
 
 ## Routes
 

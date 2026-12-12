@@ -25,15 +25,14 @@ const CharacterStage = dynamic(
 const POSE_LABELS: Record<PoseName, string> = {
   idle: "Idle",
   walk: "Walk",
-  attack: "Attack",
-  victory: "Victory",
+  run: "Run",
 };
 
 const EMPTY_STATUS: StageStatus = {
   ready: false,
   viewerOk: false,
   notes: [],
-  poses: { idle: false, walk: false, attack: false, victory: false },
+  poses: { idle: false, walk: false, run: false },
 };
 
 export function CharacterBuilder({ nft, token }: { nft: VerifiedBedtimeNft; token: string }) {
@@ -52,7 +51,7 @@ export function CharacterBuilder({ nft, token }: { nft: VerifiedBedtimeNft; toke
       ready: true,
       viewerOk: false,
       notes: ["This browser could not open the 3D viewer."],
-      poses: { idle: false, walk: false, attack: false, victory: false },
+      poses: { idle: false, walk: false, run: false },
     });
   }, []);
 
@@ -185,7 +184,7 @@ export function CharacterBuilder({ nft, token }: { nft: VerifiedBedtimeNft; toke
       </div>
 
       <div className="flex flex-col gap-3 p-4">
-        <div role="group" aria-label="Pose" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div role="group" aria-label="Pose" className="grid grid-cols-3 gap-2">
           {POSE_NAMES.map((name) => {
             const available = status.viewerOk && status.poses[name];
             return (

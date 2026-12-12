@@ -37,8 +37,7 @@ export type StageStatus = {
 const EMPTY_POSES: Record<PoseName, boolean> = {
   idle: false,
   walk: false,
-  attack: false,
-  victory: false,
+  run: false,
 };
 
 const uploadedTokens = new Set<string>();
@@ -153,7 +152,7 @@ function Viewer({
         frameCharacter(result.assembled.root, camera, controls.current, shadowRef.current);
         const notes = [...result.notes];
         if (!result.assembled.clips.length && plan.mode !== "sample") {
-          notes.push("This model has no idle, walk, attack, or victory animation yet.");
+          notes.push("This model has no idle, walk, or run animation yet.");
         }
         onStatus({
           ready: true,
@@ -420,8 +419,7 @@ function poseSupport(clips: THREE.AnimationClip[]): Record<PoseName, boolean> {
   return {
     idle: clips.some((clip) => clip.name === "idle"),
     walk: clips.some((clip) => clip.name === "walk"),
-    attack: clips.some((clip) => clip.name === "attack"),
-    victory: clips.some((clip) => clip.name === "victory"),
+    run: clips.some((clip) => clip.name === "run"),
   };
 }
 

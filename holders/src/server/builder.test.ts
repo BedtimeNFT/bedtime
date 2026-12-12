@@ -48,13 +48,14 @@ test("the example manifest maps a Creation onto piece keys", () => {
   );
   assert.equal(resolved.missing.length, 0);
   assert.equal(resolved.skeletonKey, "rigs/ultra-kingdoms.glb");
-  assert.equal(resolved.animationKeys.length, 4);
+  assert.deepEqual(resolved.animationKeys, [{ pose: "idle", key: "anims/kingdom/idle.glb" }]);
 });
 
 test("a faction trait picks the faction body, and a missing trait is reported", () => {
   const manifest = exampleManifest();
   const factioned = resolvePieces({ ...tokenOne, Faction: "Frostlanders" }, manifest);
   assert.equal(factioned.pieces.find((piece) => piece.category === "body")?.key, "pieces/body/frostlanders/obsidian.glb");
+  assert.deepEqual(factioned.animationKeys, [{ pose: "idle", key: "anims/frostlanders/idle.glb" }]);
 
   const missing = resolvePieces({ ...tokenOne, Skin: "Pearl" }, manifest);
   assert.equal(missing.missing.some((piece) => piece.category === "body" && piece.trait === "Pearl"), true);
@@ -178,7 +179,7 @@ test("the sample character shares one skeleton and plays idle", () => {
   assert.ok(chest?.getObjectByName("Clothes"));
   assert.deepEqual(
     assembled.clips.map((clip) => clip.name),
-    ["idle", "walk", "attack", "victory"],
+    ["idle", "walk", "run"],
   );
 
   const hips = assembled.root.getObjectByName("Hips");

@@ -4,6 +4,7 @@ export type VerifiedBedtimeNft = {
   valid: true;
   wallet: `0x${string}`;
   tokenId: string;
+  contract?: string;
   name: string;
   image: string;
   imageIpfs: string | null;

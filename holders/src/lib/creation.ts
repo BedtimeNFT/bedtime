@@ -1,6 +1,11 @@
 export const BEDTIME_CONTRACT =
   "0x013bb688d14a14185e218208ba07bb501e367edb" as const;
 
+export const COMPANIONS_CONTRACT =
+  "0xacbc81fe1f56e4138aa1bc1cf0745d5b52bacab5" as const;
+
+export const COLLECTION_CONTRACTS = [BEDTIME_CONTRACT, COMPANIONS_CONTRACT] as const;
+
 export const COLLECTION_NAME = "Bedtime Creation";
 export const COLLECTION_SYMBOL = "BCV2";
 export const CHAIN_ID = 1;
@@ -31,6 +36,7 @@ export type CreationTrait = {
 
 export type Creation = {
   tokenId: string;
+  contract: string;
   name: string;
   image: string;
   imageIpfs: string | null;
@@ -38,8 +44,8 @@ export type Creation = {
   attributes: CreationTrait[];
 };
 
-export function openSeaItem(tokenId: string) {
-  return `https://opensea.io/item/ethereum/${BEDTIME_CONTRACT}/${tokenId}`;
+export function openSeaItem(tokenId: string, contract: string = BEDTIME_CONTRACT) {
+  return `https://opensea.io/item/ethereum/${contract}/${tokenId}`;
 }
 
 export function etherscanAddress() {
@@ -65,10 +71,11 @@ export function orderedTraits(traits: Record<string, string>): CreationTrait[] {
 const DEFAULT_GATEWAYS = [
   "https://ipfs.filebase.io/ipfs/",
   "https://gateway.pinata.cloud/ipfs/",
-  "https://dweb.link/ipfs/",
-  "https://ipfs.io/ipfs/",
-  "https://w3s.link/ipfs/",
 ];
+
+// These hosts still index the collection CID. Path-style URLs on the same
+// networks answer with an HTML challenge, which an <img> cannot display.
+const SUBDOMAIN_HOSTS = ["ipfs.dweb.link", "ipfs.w3s.link", "ipfs.nftstorage.link"];
 
 export function ipfsGateways() {
   const custom = process.env.IPFS_GATEWAY?.trim();
@@ -78,9 +85,33 @@ export function ipfsGateways() {
   return [...new Set(bases)];
 }
 
+export function ipfsPath(uri: string | null | undefined): { cid: string; rest: string } | null {
+  if (!uri || !uri.startsWith("ipfs://")) return null;
+  const path = uri.slice("ipfs://".length).replace(/^ipfs\//, "");
+  const slash = path.indexOf("/");
+  const cid = (slash === -1 ? path : path.slice(0, slash)).trim();
+  const rest = slash === -1 ? "" : path.slice(slash + 1);
+  if (!/^[A-Za-z0-9]+$/.test(cid)) return null;
+  return { cid, rest };
+}
+
 export function ipfsToHttp(uri: string | null | undefined): string[] {
   if (!uri) return [];
-  if (!uri.startsWith("ipfs://")) return [uri];
-  const path = uri.slice("ipfs://".length).replace(/^ipfs\//, "");
-  return ipfsGateways().map((base) => `${base}${path}`);
+  const parsed = ipfsPath(uri);
+  if (!parsed) return uri.startsWith("ipfs://") ? [] : [uri];
+  const { cid, rest } = parsed;
+  const suffix = rest ? `/${rest}` : "";
+  const urls = [
+    ...SUBDOMAIN_HOSTS.map((host) => `https://${cid}.${host}${suffix}`),
+    ...ipfsGateways().map((base) => `${base}${cid}${suffix}`),
+  ];
+  return [...new Set(urls)];
+}
+
+export function artworkSources(image: string, imageIpfs: string | null): string[] {
+  const urls: string[] = [];
+  if (image.startsWith("https://") || image.startsWith("http://")) urls.push(image);
+  const ipfs = [imageIpfs, image].find((value) => value?.startsWith("ipfs://"));
+  if (ipfs) urls.push(`/api/art?uri=${encodeURIComponent(ipfs)}`);
+  return [...new Set(urls)];
 }

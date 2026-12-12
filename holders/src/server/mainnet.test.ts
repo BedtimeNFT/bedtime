@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { getAddress } from "viem";
 
-import { COLLECTION_NAME, COLLECTION_SYMBOL } from "@/lib/creation";
+import { BEDTIME_CONTRACT, COLLECTION_NAME, COLLECTION_SYMBOL } from "@/lib/creation";
 import { listCreations } from "@/server/catalog";
 import { getCreation } from "@/server/metadata";
 import { balanceOf, ownerOf, readCollection } from "@/server/ownership";
@@ -95,6 +95,7 @@ test("a tampered pass is rejected before it can be used", async () => {
   const owner = getAddress("0xfbed65bad144ed73c405600baf182dd2ade4f5f9");
   const issued = issueSession(owner, {
     tokenId: "1",
+    contract: BEDTIME_CONTRACT,
     name: "Bedtime Creations #1",
     image: "https://example.com/1.png",
     imageIpfs: null,

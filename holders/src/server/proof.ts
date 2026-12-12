@@ -5,7 +5,7 @@ import { CHAIN_ID, type Creation } from "@/lib/creation";
 import { GateError } from "@/server/errors";
 import { getCreation } from "@/server/metadata";
 import { handoffUrl } from "@/server/origin";
-import { ownerOf } from "@/server/ownership";
+import { collectionContract, ownerOf } from "@/server/ownership";
 import {
   consumeNonce,
   newNonce,
@@ -23,6 +23,7 @@ export type VerifiedPass = {
   valid: true;
   wallet: Address;
   tokenId: string;
+  contract?: string;
   name: string;
   image: string;
   imageIpfs: string | null;
@@ -35,6 +36,7 @@ export type VerifiedPass = {
 export function createChallenge(input: {
   address: Address;
   tokenId: string;
+  contract?: string;
   domain: string;
   uri: string;
 }) {
@@ -57,6 +59,7 @@ export function createChallenge(input: {
     kind: "challenge",
     address: input.address,
     tokenId: input.tokenId,
+    contract: input.contract,
     nonce,
     domain: input.domain,
     uri: input.uri,
@@ -71,6 +74,7 @@ function toVerified(body: SessionBody): VerifiedPass {
     valid: true,
     wallet: body.wallet,
     tokenId: body.tokenId,
+    contract: body.contract,
     name: body.name,
     image: body.image,
     imageIpfs: body.imageIpfs,
@@ -87,6 +91,7 @@ export function issueSession(wallet: Address, creation: Creation) {
     kind: "session",
     wallet,
     tokenId: creation.tokenId,
+    contract: creation.contract,
     name: creation.name,
     image: creation.image,
     imageIpfs: creation.imageIpfs,
@@ -142,12 +147,12 @@ export async function proveAndIssue(input: {
     throw new GateError("That signature does not match this wallet.", 401);
   }
 
-  const owner = await ownerOf(challenge.tokenId);
+  const owner = await ownerOf(challenge.tokenId, collectionContract(challenge.contract));
   if (owner !== address) {
     throw new GateError("This wallet does not hold that Creation.", 403);
   }
 
-  const creation = await getCreation(challenge.tokenId);
+  const creation = await getCreation(challenge.tokenId, collectionContract(challenge.contract));
   const issued = issueSession(address, creation);
   return {
     ...issued,
@@ -158,7 +163,7 @@ export async function proveAndIssue(input: {
 export async function confirmSession(token: string): Promise<VerifiedPass> {
   const body = openPass<SessionBody>(token, "session");
   const wallet = getAddress(body.wallet);
-  const owner = await ownerOf(body.tokenId);
+  const owner = await ownerOf(body.tokenId, collectionContract(body.contract));
   if (owner !== wallet) {
     throw new GateError("This Creation is no longer in that wallet.", 403);
   }

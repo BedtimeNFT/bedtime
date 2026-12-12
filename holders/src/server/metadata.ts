@@ -1,4 +1,10 @@
-import { BEDTIME_CONTRACT, ipfsToHttp, orderedTraits, type Creation } from "@/lib/creation";
+import {
+  BEDTIME_CONTRACT,
+  ipfsToHttp,
+  orderedTraits,
+  type Creation,
+} from "@/lib/creation";
+import type { Address } from "viem";
 import { bedtimeAbi } from "@/server/contract";
 import { GateError } from "@/server/errors";
 import { client } from "@/server/rpc";
@@ -33,9 +39,13 @@ async function fetchJson(urls: string[]) {
   throw new GateError(`Could not load Creation artwork (${last}).`, 502);
 }
 
-export function placeholderCreation(tokenId: string): Creation {
+export function placeholderCreation(
+  tokenId: string,
+  contract: Address = BEDTIME_CONTRACT,
+): Creation {
   return {
     tokenId,
+    contract,
     name: `Bedtime Creation #${tokenId}`,
     image: "",
     imageIpfs: null,
@@ -44,12 +54,16 @@ export function placeholderCreation(tokenId: string): Creation {
   };
 }
 
-export async function getCreation(tokenId: string): Promise<Creation> {
-  const cached = cache.get(tokenId);
+export async function getCreation(
+  tokenId: string,
+  contract: Address = BEDTIME_CONTRACT,
+): Promise<Creation> {
+  const cacheKey = `${contract}:${tokenId}`;
+  const cached = cache.get(cacheKey);
   if (cached) return cached;
 
   const tokenUri = await client.readContract({
-    address: BEDTIME_CONTRACT,
+    address: contract,
     abi: bedtimeAbi,
     functionName: "tokenURI",
     args: [BigInt(tokenId)],
@@ -73,11 +87,12 @@ export async function getCreation(tokenId: string): Promise<Creation> {
         ? raw.name
         : `Bedtime Creation #${tokenId}`,
     image: ipfsToHttp(imageIpfs)[0] ?? "",
+    contract,
     imageIpfs,
     traits,
     attributes: orderedTraits(traits),
   };
-  cache.set(tokenId, creation);
+  cache.set(cacheKey, creation);
   return creation;
 }
 

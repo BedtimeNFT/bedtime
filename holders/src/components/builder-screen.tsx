@@ -77,7 +77,7 @@ export function BuilderScreen() {
           </CardDescription>
         </CardHeader>
         <CardContent className="pb-4">
-          <a className="text-sm font-semibold text-primary underline" href={openSeaItem(nft.tokenId)} target="_blank" rel="noreferrer">
+          <a className="text-sm font-semibold text-primary underline" href={openSeaItem(nft.tokenId, nft.contract)} target="_blank" rel="noreferrer">
             View on OpenSea
           </a>
         </CardContent>

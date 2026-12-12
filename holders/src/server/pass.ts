@@ -11,6 +11,7 @@ export type ChallengeBody = {
   kind: "challenge";
   address: `0x${string}`;
   tokenId: string;
+  contract?: string;
   nonce: string;
   domain: string;
   uri: string;
@@ -22,6 +23,7 @@ export type SessionBody = {
   kind: "session";
   wallet: `0x${string}`;
   tokenId: string;
+  contract?: string;
   name: string;
   image: string;
   imageIpfs: string | null;

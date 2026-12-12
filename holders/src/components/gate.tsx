@@ -82,7 +82,7 @@ export function Gate({ embed = false }: { embed?: boolean }) {
 
   const tokens = showing?.tokens ?? null;
   const balance = showing?.balance ?? null;
-  const chosen = tokens?.find((token) => token.tokenId === selected) ?? null;
+  const chosen = tokens?.find((token) => `${token.contract}:${token.tokenId}` === selected) ?? null;
 
   async function createAvatar() {
     if (!address || !chosen) return;
@@ -92,7 +92,7 @@ export function Gate({ embed = false }: { embed?: boolean }) {
       const challengeResponse = await fetch("/api/challenge", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ address, tokenId: chosen.tokenId }),
+        body: JSON.stringify({ address, tokenId: chosen.tokenId, contract: chosen.contract }),
       });
       const challenge = (await challengeResponse.json()) as {
         challengeToken?: string;
@@ -268,14 +268,14 @@ export function Gate({ embed = false }: { embed?: boolean }) {
           </div>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {tokens.map((token) => {
-              const isSelected = token.tokenId === selected;
+              const isSelected = `${token.contract}:${token.tokenId}` === selected;
               const preview = token.attributes.slice(0, 3);
               return (
-                <li key={token.tokenId}>
+                <li key={`${token.contract}:${token.tokenId}`}>
                   <button
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => setSelected(token.tokenId)}
+                    onClick={() => setSelected(`${token.contract}:${token.tokenId}`)}
                     className={`w-full overflow-hidden rounded-[10px] border-[3px] bg-white text-left shadow-[0_10px_25px_#0000001a] transition ${
                       isSelected ? "border-[#04c8c0] ring-4 ring-[#04feef]/50" : "border-primary"
                     }`}
@@ -314,7 +314,7 @@ export function Gate({ embed = false }: { embed?: boolean }) {
               <p className="font-bold">Creation #{chosen.tokenId}</p>
               <p className="text-sm text-[#0c6e93]">
                 You will sign a message. It does not cost gas and it does not move your NFT.{" "}
-                <a className="underline" href={openSeaItem(chosen.tokenId)} target="_blank" rel="noreferrer">
+                <a className="underline" href={openSeaItem(chosen.tokenId, chosen.contract)} target="_blank" rel="noreferrer">
                   View on OpenSea
                 </a>
               </p>

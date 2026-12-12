@@ -1,6 +1,6 @@
 import { getAddress, isAddress, parseAbiItem, type Address } from "viem";
 
-import { BEDTIME_CONTRACT } from "@/lib/creation";
+import { BEDTIME_CONTRACT, COLLECTION_CONTRACTS } from "@/lib/creation";
 import { bedtimeAbi } from "@/server/contract";
 import { GateError } from "@/server/errors";
 import { client } from "@/server/rpc";
@@ -56,10 +56,13 @@ export async function readCollection() {
   return { name, symbol, totalSupply };
 }
 
-export async function ownerOf(tokenId: string): Promise<Address> {
+export async function ownerOf(
+  tokenId: string,
+  contract: Address = BEDTIME_CONTRACT,
+): Promise<Address> {
   try {
     const owner = await client.readContract({
-      address: BEDTIME_CONTRACT,
+      address: contract,
       abi: bedtimeAbi,
       functionName: "ownerOf",
       args: [BigInt(tokenId)],
@@ -70,9 +73,21 @@ export async function ownerOf(tokenId: string): Promise<Address> {
   }
 }
 
-export async function balanceOf(address: Address): Promise<number> {
+export function collectionContract(value: string | undefined): Address {
+  const wanted = (value || BEDTIME_CONTRACT).toLowerCase();
+  const match = COLLECTION_CONTRACTS.find((contract) => contract.toLowerCase() === wanted);
+  if (!match) {
+    throw new GateError("That collection is not supported.", 400);
+  }
+  return match;
+}
+
+export async function balanceOf(
+  address: Address,
+  contract: Address = BEDTIME_CONTRACT,
+): Promise<number> {
   const balance = await client.readContract({
-    address: BEDTIME_CONTRACT,
+    address: contract,
     abi: bedtimeAbi,
     functionName: "balanceOf",
     args: [address],
@@ -80,7 +95,7 @@ export async function balanceOf(address: Address): Promise<number> {
   return Number(balance);
 }
 
-async function confirmOwners(address: Address, tokenIds: string[]) {
+async function confirmOwners(address: Address, tokenIds: string[], contract: Address) {
   const unique = [...new Set(tokenIds)];
   const confirmed: string[] = [];
   const chunkSize = 150;
@@ -90,7 +105,7 @@ async function confirmOwners(address: Address, tokenIds: string[]) {
     const results = await client.multicall({
       allowFailure: true,
       contracts: chunk.map((tokenId) => ({
-        address: BEDTIME_CONTRACT,
+        address: contract,
         abi: bedtimeAbi,
         functionName: "ownerOf" as const,
         args: [BigInt(tokenId)] as const,
@@ -108,7 +123,7 @@ async function confirmOwners(address: Address, tokenIds: string[]) {
   return confirmed.sort((a, b) => Number(a) - Number(b));
 }
 
-async function idsFromAlchemy(address: Address): Promise<string[] | null> {
+async function idsFromAlchemy(address: Address, contract: Address): Promise<string[] | null> {
   const key = process.env.ALCHEMY_API_KEY?.trim();
   if (!key) return null;
   const ids: string[] = [];
@@ -119,7 +134,7 @@ async function idsFromAlchemy(address: Address): Promise<string[] | null> {
         `https://eth-mainnet.g.alchemy.com/nft/v3/${key}/getNFTsForOwner`,
       );
       url.searchParams.set("owner", address);
-      url.searchParams.append("contractAddresses[]", BEDTIME_CONTRACT);
+      url.searchParams.append("contractAddresses[]", contract);
       url.searchParams.set("withMetadata", "false");
       url.searchParams.set("pageSize", "100");
       if (pageKey) url.searchParams.set("pageKey", pageKey);
@@ -146,18 +161,18 @@ async function idsFromAlchemy(address: Address): Promise<string[] | null> {
   }
 }
 
-async function idsFromLogs(address: Address): Promise<string[] | null> {
+async function idsFromLogs(address: Address, contract: Address): Promise<string[] | null> {
   try {
     const [incoming, outgoing] = await Promise.all([
       client.getLogs({
-        address: BEDTIME_CONTRACT,
+        address: contract,
         event: transferEvent,
         args: { to: address },
         fromBlock: LOG_FROM_BLOCK,
         toBlock: "latest",
       }),
       client.getLogs({
-        address: BEDTIME_CONTRACT,
+        address: contract,
         event: transferEvent,
         args: { from: address },
         fromBlock: LOG_FROM_BLOCK,
@@ -183,9 +198,9 @@ async function idsFromLogs(address: Address): Promise<string[] | null> {
   }
 }
 
-async function idsFromScan(address: Address, balance: number) {
+async function idsFromScan(address: Address, balance: number, contract: Address) {
   const supply = await client.readContract({
-    address: BEDTIME_CONTRACT,
+    address: contract,
     abi: bedtimeAbi,
     functionName: "totalSupply",
   });
@@ -210,7 +225,7 @@ async function idsFromScan(address: Address, balance: number) {
       const results = await client.multicall({
         allowFailure: true,
         contracts: chunk.map((tokenId) => ({
-          address: BEDTIME_CONTRACT,
+          address: contract,
           abi: bedtimeAbi,
           functionName: "ownerOf" as const,
           args: [tokenId] as const,
@@ -234,23 +249,27 @@ async function idsFromScan(address: Address, balance: number) {
 
 export type IdSource = "alchemy" | "logs" | "scan";
 
-export async function ownedTokenIds(address: Address, balance: number) {
-  const alchemy = await idsFromAlchemy(address);
+export async function ownedTokenIds(
+  address: Address,
+  balance: number,
+  contract: Address = BEDTIME_CONTRACT,
+) {
+  const alchemy = await idsFromAlchemy(address, contract);
   if (alchemy) {
-    const confirmed = await confirmOwners(address, alchemy);
+    const confirmed = await confirmOwners(address, alchemy, contract);
     if (confirmed.length >= balance) {
       return { tokenIds: confirmed, source: "alchemy" as const };
     }
   }
 
-  const logs = await idsFromLogs(address);
+  const logs = await idsFromLogs(address, contract);
   if (logs) {
-    const confirmed = await confirmOwners(address, logs);
+    const confirmed = await confirmOwners(address, logs, contract);
     if (confirmed.length >= balance) {
       return { tokenIds: confirmed, source: "logs" as const };
     }
   }
 
-  const scanned = await idsFromScan(address, balance);
+  const scanned = await idsFromScan(address, balance, contract);
   return { tokenIds: scanned, source: "scan" as const };
 }

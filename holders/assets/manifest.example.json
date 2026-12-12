@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "defaultFaction": "kingdom",
+  "skeletonKey": "rigs/ultra-kingdoms.glb",
+  "animationKeys": {
+    "idle": "anims/idle.glb",
+    "walk": "anims/walk.glb",
+    "attack": "anims/attack.glb",
+    "victory": "anims/victory.glb"
+  },
+  "pieces": {
+    "body": {
+      "kingdom/Obsidian": "pieces/body/kingdom/obsidian.glb",
+      "Frostlanders/Obsidian": "pieces/body/frostlanders/obsidian.glb"
+    },
+    "clothes": {
+      "Talon Armor": "pieces/clothes/talon-armor.glb"
+    },
+    "helmet": {
+      "Fire": "pieces/helmet/fire.glb"
+    },
+    "staff": {
+      "Silver Scythe": "pieces/staff/silver-scythe.glb"
+    },
+    "shield": {
+      "Kyanite": "pieces/shield/kyanite.glb"
+    },
+    "eyes": {
+      "Snake Eyes": "pieces/eyes/snake-eyes.glb"
+    },
+    "mouth": {
+      "Bored Mouth": "pieces/mouth/bored-mouth.glb"
+    }
+  },
+  "backgrounds": {
+    "Cold Blue": "#8ec8ea"
+  }
+}

@@ -106,7 +106,7 @@ Copy these into the builder repo (paths assume the `@/*` alias points at `src/`)
 | `src/components/creation-image.tsx` | Artwork with a logo standby while IPFS loads. |
 | `src/components/providers.tsx` | `WagmiProvider`, React Query, RainbowKit, `BedtimeNFTProvider`. |
 
-`src/app/builder/page.tsx` and `src/components/builder-screen.tsx` are the placeholder. Replace that screen with the real builder; keep using `useVerifiedBedtimeNFT` so the builder only renders after `/api/session` succeeds.
+`src/app/builder/page.tsx` and `src/components/builder-screen.tsx` are the holder studio. The screen keeps using `useVerifiedBedtimeNFT`, so the 3D builder only renders after `/api/session` succeeds. Piece loading is `GET /api/builder/assets?token=...` and the saved model upload is `POST /api/builder/cache`. Both call the same ownership check. The file layout is in [ASSET-MANIFEST.md](ASSET-MANIFEST.md).
 
 Wallet stack to add if the builder does not already have it: `wagmi@2`, `viem@2`, `@rainbow-me/rainbowkit@2`, `@tanstack/react-query@5`. RainbowKit pulls an optional Coinbase payment import that does not resolve; this repo satisfies it with the local packages in `stubs/` (`@x402/core`, `@x402/evm`, `@x402/svm` in `package.json`). Keep those file dependencies or the production build fails.
 
@@ -123,6 +123,8 @@ Env vars the merged app needs (see `.env.example`):
 | `NEXT_PUBLIC_APP_URL` | Recommended in production | Origin baked into the SIWE message, e.g. `https://app.bedtimecreations.com`. |
 | `SESSION_TTL_SECONDS` | No | Pass lifetime, 60–3600. Default 900. |
 | `IPFS_GATEWAY` | No | Prefix ending in `/ipfs/`. |
+| `SPACES_KEY`, `SPACES_SECRET`, `SPACES_BUCKET` | No | Private DigitalOcean Space for character GLBs. Blank uses the built-in preview. |
+| `SPACES_REGION`, `SPACES_ENDPOINT` | No | Default `nyc3` and `https://nyc3.digitaloceanspaces.com`. |
 
 `/api/session` is the only route that needs to be reachable from another origin. The other three are called by the gate page itself.
 

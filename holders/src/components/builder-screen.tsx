@@ -68,6 +68,8 @@ export function BuilderScreen() {
           name={nft.name}
           image={nft.image}
           imageIpfs={nft.imageIpfs}
+          contract={nft.contract}
+          tokenId={nft.tokenId}
           className="aspect-square w-full bg-[#edf5f8] object-cover"
         />
         <CardHeader>

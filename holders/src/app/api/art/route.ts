@@ -1,35 +1,34 @@
 import { connection } from "next/server";
 
-import { ipfsToHttp } from "@/lib/creation";
+import { BEDTIME_CONTRACT } from "@/lib/creation";
+import { loadArtwork } from "@/server/artwork";
+import { collectionContract } from "@/server/ownership";
 
 export async function GET(request: Request) {
   await connection();
-  const uri = new URL(request.url).searchParams.get("uri") || "";
-  const urls = ipfsToHttp(uri).filter((url) => url.startsWith("https://"));
-  if (!uri.startsWith("ipfs://") || urls.length === 0) {
-    return new Response("Bad artwork address", { status: 400 });
-  }
-
-  for (const url of urls) {
+  const params = new URL(request.url).searchParams;
+  const uri = params.get("uri") || "";
+  const tokenId = params.get("tokenId") || "";
+  const wanted = params.get("contract") || (tokenId ? BEDTIME_CONTRACT : undefined);
+  let contract: string | undefined;
+  if (wanted) {
     try {
-      const response = await fetch(url, {
-        redirect: "follow",
-        signal: AbortSignal.timeout(8_000),
-        headers: { accept: "image/avif,image/webp,image/png,image/jpeg,image/*" },
-      });
-      const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-      if (!response.ok || !type.startsWith("image/") || !response.body) continue;
-      return new Response(response.body, {
-        status: 200,
-        headers: {
-          "Content-Type": type,
-          "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
-        },
-      });
+      contract = collectionContract(wanted);
     } catch {
-      continue;
+      return new Response("That collection is not supported.", { status: 400, headers: { "Cache-Control": "no-store" } });
     }
   }
+  if (!uri.startsWith("ipfs://")) {
+    return new Response("Bad artwork address", { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
 
-  return new Response("Artwork unavailable", { status: 404 });
+  const image = await loadArtwork({
+    uri,
+    contract,
+    tokenId: /^\d{1,10}$/.test(tokenId) ? tokenId : undefined,
+  });
+  if (!image) {
+    return new Response("Artwork unavailable", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  return image;
 }

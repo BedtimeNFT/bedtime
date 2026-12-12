@@ -108,10 +108,21 @@ export function ipfsToHttp(uri: string | null | undefined): string[] {
   return [...new Set(urls)];
 }
 
-export function artworkSources(image: string, imageIpfs: string | null): string[] {
-  const urls: string[] = [];
-  if (image.startsWith("https://") || image.startsWith("http://")) urls.push(image);
+export function artworkSources(
+  image: string,
+  imageIpfs: string | null,
+  contract?: string,
+  tokenId?: string,
+): string[] {
   const ipfs = [imageIpfs, image].find((value) => value?.startsWith("ipfs://"));
-  if (ipfs) urls.push(`/api/art?uri=${encodeURIComponent(ipfs)}`);
-  return [...new Set(urls)];
+  if (ipfs && ipfsPath(ipfs)) {
+    const params = new URLSearchParams({
+      uri: ipfs,
+      contract: (contract || BEDTIME_CONTRACT).toLowerCase(),
+    });
+    if (tokenId && /^\d+$/.test(tokenId)) params.set("tokenId", tokenId);
+    return [`/api/art?${params.toString()}`];
+  }
+  if (image.startsWith("https://") || image.startsWith("http://")) return [image];
+  return [];
 }

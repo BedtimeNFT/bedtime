@@ -10,14 +10,18 @@ export function CreationImage({
   name,
   image,
   imageIpfs,
+  contract,
+  tokenId,
   className,
 }: {
   name: string;
   image: string;
   imageIpfs: string | null;
+  contract?: string;
+  tokenId?: string;
   className?: string;
 }) {
-  const sources = artworkSources(image, imageIpfs);
+  const sources = artworkSources(image, imageIpfs, contract, tokenId);
   const sourceKey = sources.join("|");
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState<string | null>(null);

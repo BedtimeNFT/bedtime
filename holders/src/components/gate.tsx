@@ -284,6 +284,8 @@ export function Gate({ embed = false }: { embed?: boolean }) {
                       name={token.name}
                       image={token.image}
                       imageIpfs={token.imageIpfs}
+                      contract={token.contract}
+                      tokenId={token.tokenId}
                       className="aspect-square w-full bg-[#edf5f8] object-cover"
                     />
                     <div className="flex flex-col gap-2 p-3">

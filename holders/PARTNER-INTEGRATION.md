@@ -123,8 +123,8 @@ Env vars the merged app needs (see `.env.example`):
 | `NEXT_PUBLIC_APP_URL` | Recommended in production | Origin baked into the SIWE message, e.g. `https://app.bedtimecreations.com`. |
 | `SESSION_TTL_SECONDS` | No | Pass lifetime, 60–3600. Default 900. |
 | `IPFS_GATEWAY` | No | Prefix ending in `/ipfs/`. |
-| `SPACES_KEY`, `SPACES_SECRET`, `SPACES_BUCKET` | No | Private DigitalOcean Space for character GLBs. Blank uses the built-in preview. |
-| `SPACES_REGION`, `SPACES_ENDPOINT` | No | Default `nyc3` and `https://nyc3.digitaloceanspaces.com`. |
+| `DO_SPACES_ACCESS_KEY`, `DO_SPACES_SECRET_KEY`, `DO_SPACES_BUCKET` | No | Private DigitalOcean Space for character GLBs. Blank uses the built-in preview. |
+| `DO_SPACES_REGION`, `DO_SPACES_ENDPOINT` | No | Default `nyc3` and `https://nyc3.digitaloceanspaces.com`. |
 
 `/api/session` is the only route that needs to be reachable from another origin. The other three are called by the gate page itself.
 

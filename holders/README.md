@@ -69,11 +69,11 @@ The app can already read Ethereum without this. With it, “which Creations does
 | `BUILDER_URL` | Leave blank until the partner’s builder is ready. Then set it to their web address, for example `https://builder.example.com/create`. Holders are sent there with a pass. |
 | `NEXT_PUBLIC_APP_URL` | Once this is live, set `https://app.bedtimecreations.com` so the signature names that site. |
 | `IPFS_GATEWAY` | Only if artwork stops loading. A gateway address that ends in `/ipfs/`. |
-| `SPACES_KEY` | Access key for the private DigitalOcean Space that stores character pieces. Leave blank to show the built-in preview. |
-| `SPACES_SECRET` | Secret for that Space. |
-| `SPACES_BUCKET` | Bucket name. |
-| `SPACES_REGION` | `nyc3`. |
-| `SPACES_ENDPOINT` | `https://nyc3.digitaloceanspaces.com`. |
+| `DO_SPACES_ACCESS_KEY` | Access key for the private DigitalOcean Space that stores character pieces. Leave blank to show the built-in preview. |
+| `DO_SPACES_SECRET_KEY` | Secret for that Space. |
+| `DO_SPACES_BUCKET` | Bucket name, `bedtime-nft-characters`. |
+| `DO_SPACES_REGION` | `nyc3`. |
+| `DO_SPACES_ENDPOINT` | `https://nyc3.digitaloceanspaces.com`. |
 
 ## Put it on the internet (the lasting public link)
 

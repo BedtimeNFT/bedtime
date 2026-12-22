@@ -24,12 +24,12 @@ function env(name: string) {
 }
 
 export function readSpacesConfig(): SpacesConfig | null {
-  const key = env("SPACES_KEY");
-  const secret = env("SPACES_SECRET");
-  const bucket = env("SPACES_BUCKET");
+  const key = env("DO_SPACES_ACCESS_KEY");
+  const secret = env("DO_SPACES_SECRET_KEY");
+  const bucket = env("DO_SPACES_BUCKET");
   if (!key || !secret || !bucket) return null;
-  const region = env("SPACES_REGION") || "nyc3";
-  const endpoint = (env("SPACES_ENDPOINT") || `https://${region}.digitaloceanspaces.com`).replace(
+  const region = env("DO_SPACES_REGION") || "nyc3";
+  const endpoint = (env("DO_SPACES_ENDPOINT") || `https://${region}.digitaloceanspaces.com`).replace(
     /\/+$/,
     "",
   );

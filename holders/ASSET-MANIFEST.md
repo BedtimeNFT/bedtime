@@ -2,7 +2,7 @@
 
 The builder on `/builder` assembles one character in the browser from the verified NFT. Traits cannot be swapped. Each piece is a GLB that shares one rig. Files live in a **private** DigitalOcean Space (S3-compatible, region `nyc3`). The browser never sees the Space keys. A verified holder session gets short-lived download links, and the first complete build is saved back to the bucket so the next visit loads one file.
 
-Until `SPACES_KEY`, `SPACES_SECRET`, and `SPACES_BUCKET` are set, the page shows a built-in preview made of simple meshes on that same skeleton. The preview still plays idle, walk, and run, and the PNG and GLB buttons still work.
+Until `DO_SPACES_ACCESS_KEY`, `DO_SPACES_SECRET_KEY`, and `DO_SPACES_BUCKET` are set, the page shows a built-in preview made of simple meshes on that same skeleton. The preview still plays idle, walk, and run, and the PNG and GLB buttons still work.
 
 ## Environment variables
 
@@ -10,14 +10,14 @@ Set these on Vercel for the `bedtime-holders` project, and in `holders/.env.loca
 
 | Name | Example | Required |
 | --- | --- | --- |
-| `SPACES_KEY` | Spaces access key | Yes, for real models |
-| `SPACES_SECRET` | Spaces secret | Yes, for real models |
-| `SPACES_BUCKET` | Bucket name | Yes, for real models |
-| `SPACES_REGION` | `nyc3` | Defaults to `nyc3` |
-| `SPACES_ENDPOINT` | `https://nyc3.digitaloceanspaces.com` | Defaults to the region host |
-| `SPACES_MANIFEST_KEY` | `manifest.json` | Optional. Object key of the manifest. |
+| `DO_SPACES_ACCESS_KEY` | Spaces access key | Yes, for real models |
+| `DO_SPACES_SECRET_KEY` | Spaces secret | Yes, for real models |
+| `DO_SPACES_BUCKET` | `bedtime-nft-characters` | Yes, for real models |
+| `DO_SPACES_REGION` | `nyc3` | Defaults to `nyc3` |
+| `DO_SPACES_ENDPOINT` | `https://nyc3.digitaloceanspaces.com` | Defaults to the region host |
+| `SPACES_MANIFEST_KEY` | `manifest.json` | Optional. Object key of the root manifest. |
 
-If signature errors mention the region, some Spaces keys expect `SPACES_REGION=us-east-1` while `SPACES_ENDPOINT` stays on `nyc3`.
+If signature errors mention the region, some Spaces keys expect `DO_SPACES_REGION=us-east-1` while `DO_SPACES_ENDPOINT` stays on `nyc3`.
 
 The bucket stays private. Add a CORS rule so the browser can read the GLBs. Allowed methods: `GET` and `HEAD`. Allowed origins:
 
@@ -105,7 +105,7 @@ Both routes call the same pass check as `/api/session`, including a fresh `owner
 Returns one of:
 
 - `mode: "sample"` when Spaces or the manifest is not ready. `reason` is the sentence shown on the page.
-- `mode: "cache"` with one `url` when `cache/<contract>/<tokenId>.glb` already exists.
+- `mode: "cache"` with one `url` when `cache/v2/<contract>/<tokenId>.glb` already exists.
 - `mode: "pieces"` with a `url` per piece, plus `missing` for traits that are not in the manifest.
 
 Links expire after 10 minutes (`expiresIn` is seconds).
@@ -115,7 +115,7 @@ Links expire after 10 minutes (`expiresIn` is seconds).
 Header `x-bedtime-pass: THE_PASS`. Body is the assembled GLB (`model/gltf-binary`). The server writes it to:
 
 ```text
-cache/0x013bb688d14a14185e218208ba07bb501e367edb/<tokenId>.glb
+cache/v2/0x013bb688d14a14185e218208ba07bb501e367edb/<tokenId>.glb
 ```
 
 The path is chosen on the server from the pass. The browser cannot pick a different key. The upload runs only after every piece for that Creation loaded. Vercel rejects function bodies over 4.5 MB, so the saved file must be 4 MB or smaller. Larger characters still display; they are assembled from the pieces on each visit, and the page says they were not saved.

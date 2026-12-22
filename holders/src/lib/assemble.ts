@@ -7,12 +7,14 @@ import {
   type PieceCategory,
   type PoseName,
 } from "@/lib/manifest";
+import type { PieceFit } from "@/lib/piece-manifest";
 
 export type LoadedPiece = {
   category: PieceCategory | "skeleton";
   trait: string;
   scene: THREE.Object3D;
   clips: THREE.AnimationClip[];
+  fit?: PieceFit;
 };
 
 export type AssembledCharacter = {
@@ -33,6 +35,8 @@ const DEFAULT_BONE: Partial<Record<LoadedPiece["category"], string>> = {
 export function assembleCharacter(input: {
   pieces: LoadedPiece[];
   animationClips?: THREE.AnimationClip[];
+  /** Real pieces are authored in centimetres. */
+  scale?: number;
 }): AssembledCharacter {
   const warnings: string[] = [];
   const pieces = input.pieces;
@@ -51,6 +55,7 @@ export function assembleCharacter(input: {
   const rigClone = rigSource.scene.clone(true);
   root.add(rigClone);
   rebindSkinnedTree(rigClone);
+  applyBodyFit(rigClone, pieces);
 
   if (skeleton && body && rigSource === skeleton) {
     rigClone.traverse((obj) => {
@@ -67,6 +72,7 @@ export function assembleCharacter(input: {
     takeClips(selected, piece.clips, root);
   }
   takeClips(selected, input.animationClips ?? [], root);
+  if (input.scale && input.scale !== 1) root.scale.setScalar(input.scale);
 
   return {
     root,
@@ -142,6 +148,7 @@ function attachPiece(piece: LoadedPiece, root: THREE.Object3D, warnings: string[
   for (const mesh of skinned) {
     mesh.removeFromParent();
     rebindSkinnedMesh(mesh, root);
+    applyMorph(mesh, piece.fit?.morph ?? null);
     root.add(mesh);
   }
 
@@ -174,6 +181,11 @@ function parentToBone(
     warnings.push(`${label(piece)} could not find the ${wanted} bone, so it is shown beside the character.`);
     root.add(object);
     return;
+  }
+  if (wanted.startsWith("SOCKET_")) {
+    object.position.set(0, 0, 0);
+    object.rotation.set(0, 0, 0);
+    object.scale.set(1, 1, 1);
   }
   bone.add(object);
 }
@@ -243,8 +255,102 @@ function rebindSkinnedMesh(mesh: THREE.SkinnedMesh, root: THREE.Object3D) {
   }
   const inverses = mesh.skeleton.boneInverses.map((inverse) => inverse.clone());
   mesh.bind(new THREE.Skeleton(mapped, inverses), mesh.bindMatrix.clone());
-  mesh.bindMode = THREE.DetachedBindMode;
   return true;
+}
+
+function applyBodyFit(rig: THREE.Object3D, pieces: LoadedPiece[]) {
+  const hidden = new Set<string>();
+  for (const piece of pieces) {
+    for (const name of piece.fit?.hideBodyParts ?? []) hidden.add(name);
+    if (piece.fit?.vertexOffsets) applyVertexOffsets(rig, piece.fit.vertexOffsets);
+    if (piece.fit?.maskMode && piece.fit.maskMode !== "shrink" && piece.fit.hideFaces) {
+      applyHideFaces(rig, piece.fit.hideFaces);
+    }
+  }
+  if (!hidden.size) return;
+  rig.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    for (const part of hidden) {
+      if (meshMatches(obj.name, part)) obj.visible = false;
+    }
+  });
+}
+
+function meshMatches(meshName: string, part: string) {
+  if (meshName === part) return true;
+  const bare = meshName.replace(/^SK_[^_]+_/, "");
+  return bare === part || bare.startsWith(`${part}.`) || meshName.endsWith(`_${part}`);
+}
+
+function offsetsFor(meshName: string, offsets: Record<string, Record<string, [number, number, number]>>) {
+  if (offsets[meshName]) return offsets[meshName];
+  for (const [part, table] of Object.entries(offsets)) {
+    if (meshMatches(meshName, part)) return table;
+  }
+  return null;
+}
+
+function vertexId(geometry: THREE.BufferGeometry) {
+  return geometry.getAttribute("_vid") ?? geometry.getAttribute("_VID") ?? null;
+}
+
+function applyVertexOffsets(
+  rig: THREE.Object3D,
+  offsets: Record<string, Record<string, [number, number, number]>>,
+) {
+  rig.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    const table = offsetsFor(obj.name, offsets);
+    if (!table) return;
+    const geometry = obj.geometry.clone();
+    const ids = vertexId(geometry);
+    const position = geometry.getAttribute("position");
+    if (!ids || !position) return;
+    for (let index = 0; index < position.count; index += 1) {
+      const delta = table[String(Math.round(ids.getX(index)))];
+      if (!delta) continue;
+      position.setXYZ(
+        index,
+        position.getX(index) + delta[0],
+        position.getY(index) + delta[1],
+        position.getZ(index) + delta[2],
+      );
+    }
+    position.needsUpdate = true;
+    obj.geometry = geometry;
+  });
+}
+
+function applyHideFaces(rig: THREE.Object3D, facesByMesh: Record<string, number[][]>) {
+  rig.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh) || !obj.geometry.index) return;
+    const faces = Object.entries(facesByMesh).find(([part]) => meshMatches(obj.name, part))?.[1];
+    if (!faces?.length) return;
+    const ids = vertexId(obj.geometry);
+    if (!ids) return;
+    const hidden = faces.map((face) => new Set(face.map((id) => Math.round(id))));
+    const index = obj.geometry.index;
+    const kept: number[] = [];
+    for (let cursor = 0; cursor + 2 < index.count; cursor += 3) {
+      const tri = [index.getX(cursor), index.getX(cursor + 1), index.getX(cursor + 2)].map((vertex) =>
+        Math.round(ids.getX(vertex)),
+      );
+      const drop = hidden.some((face) => tri.every((id) => face.has(id)));
+      if (!drop) kept.push(index.getX(cursor), index.getX(cursor + 1), index.getX(cursor + 2));
+    }
+    const geometry = obj.geometry.clone();
+    geometry.setIndex(kept);
+    obj.geometry = geometry;
+  });
+}
+
+function applyMorph(mesh: THREE.SkinnedMesh, morph: string | null) {
+  if (!morph || !mesh.morphTargetDictionary || !mesh.morphTargetInfluences) return;
+  for (const name of Object.keys(mesh.morphTargetDictionary)) {
+    const index = mesh.morphTargetDictionary[name];
+    if (index == null) continue;
+    mesh.morphTargetInfluences[index] = name === morph ? 1 : 0;
+  }
 }
 
 export function disposeTree(root: THREE.Object3D) {

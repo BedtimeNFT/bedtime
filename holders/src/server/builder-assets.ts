@@ -1,15 +1,11 @@
+import { cacheObjectKey, PRESIGN_SECONDS, samplePlan, SAMPLE_UNCONFIGURED, type AssetPlan } from "@/lib/manifest";
 import {
-  backgroundFor,
-  cacheObjectKey,
-  factionFromTraits,
-  parseManifest,
-  PRESIGN_SECONDS,
-  resolvePieces,
-  samplePlan,
-  SAMPLE_UNCONFIGURED,
-  type AssetManifest,
-  type AssetPlan,
-} from "@/lib/manifest";
+  parseDetailsManifest,
+  parseRootManifest,
+  resolveBuild,
+  type DetailsManifest,
+  type RootManifest,
+} from "@/lib/piece-manifest";
 import { confirmSession } from "@/server/proof";
 import {
   getObjectText,
@@ -21,34 +17,48 @@ import {
 } from "@/server/spaces";
 
 const MANIFEST_TTL_MS = 60_000;
-const manifestCache = new Map<string, { at: number; manifest: AssetManifest | null }>();
+type LoadedLibrary = { root: RootManifest; details: DetailsManifest | null };
+
+const manifestCache = new Map<string, { at: number; library: LoadedLibrary | null }>();
 
 export function clearManifestCache() {
   manifestCache.clear();
+}
+
+async function readJson(config: SpacesConfig, key: string) {
+  const text = await getObjectText(config, key);
+  if (text == null) return null;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error("Asset manifest is not valid JSON.");
+  }
 }
 
 export async function loadManifest(config: SpacesConfig) {
   const key = envManifestKey();
   const cacheKey = `${config.bucket}:${key}`;
   const hit = manifestCache.get(cacheKey);
-  if (hit && Date.now() - hit.at < MANIFEST_TTL_MS) return hit.manifest;
+  if (hit && Date.now() - hit.at < MANIFEST_TTL_MS) return hit.library;
 
-  const text = await getObjectText(config, key);
-  if (text == null) {
-    manifestCache.set(cacheKey, { at: Date.now(), manifest: null });
+  const parsed = await readJson(config, key);
+  if (parsed == null) {
+    manifestCache.set(cacheKey, { at: Date.now(), library: null });
     return null;
   }
+  const root = parseRootManifest(parsed);
+  if (!root) throw new Error("Asset manifest is missing version 1 or pieces.");
 
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text) as unknown;
-  } catch {
-    throw new Error("Asset manifest is not valid JSON.");
+  let details: DetailsManifest | null = null;
+  if (root.detailsKey) {
+    const detailsRaw = await readJson(config, root.detailsKey);
+    details = detailsRaw ? parseDetailsManifest(detailsRaw) : null;
+    if (!details) throw new Error("Piece details manifest could not be read.");
   }
-  const manifest = parseManifest(parsed);
-  if (!manifest) throw new Error("Asset manifest is missing version 1 or pieces.");
-  manifestCache.set(cacheKey, { at: Date.now(), manifest });
-  return manifest;
+
+  const library = { root, details };
+  manifestCache.set(cacheKey, { at: Date.now(), library });
+  return library;
 }
 
 function envManifestKey() {
@@ -58,9 +68,10 @@ function envManifestKey() {
 }
 
 export async function buildAssetPlan(input: {
+  tokenId: string;
   traits: Record<string, string>;
   configPresent: boolean;
-  manifest: AssetManifest | null;
+  library: LoadedLibrary | null;
   cacheKey: string | null;
   cacheExists: boolean;
   presign: (key: string) => Promise<string>;
@@ -68,45 +79,50 @@ export async function buildAssetPlan(input: {
   const { traits } = input;
   if (!input.configPresent) return samplePlan(traits, SAMPLE_UNCONFIGURED);
 
-  if (input.cacheExists && input.cacheKey) {
-    return {
-      mode: "cache",
-      url: await input.presign(input.cacheKey),
-      cacheKey: input.cacheKey,
-      faction: factionFromTraits(traits, input.manifest),
-      background: backgroundFor(traits, input.manifest),
-      expiresIn: PRESIGN_SECONDS,
-      missing: [],
-    };
-  }
-
-  if (!input.manifest || !input.cacheKey) {
+  if (!input.library || !input.cacheKey) {
+    if (input.cacheExists && input.cacheKey) {
+      return {
+        mode: "cache",
+        url: await input.presign(input.cacheKey),
+        cacheKey: input.cacheKey,
+        faction: "Candymen",
+        background: "#d7eef8",
+        expiresIn: PRESIGN_SECONDS,
+        missing: [],
+      };
+    }
     return samplePlan(
       traits,
       "The model library has no manifest yet, so this is a preview built from this Creation's traits.",
     );
   }
 
-  const resolved = resolvePieces(traits, input.manifest);
-  const [pieces, animations, skeleton] = await Promise.all([
+  const resolved = resolveBuild(input.tokenId, traits, input.library.root, input.library.details);
+
+  if (input.cacheExists && input.cacheKey) {
+    return {
+      mode: "cache",
+      url: await input.presign(input.cacheKey),
+      cacheKey: input.cacheKey,
+      faction: resolved.faction,
+      background: resolved.background,
+      expiresIn: PRESIGN_SECONDS,
+      missing: [],
+    };
+  }
+
+  const [pieces, animations] = await Promise.all([
     Promise.all(
       resolved.pieces.map(async (piece) => ({
         ...piece,
         url: await input.presign(piece.key),
       })),
     ),
-    Promise.all(
-      resolved.animationKeys.map(async (animation) => ({
-        ...animation,
-        url: await input.presign(animation.key),
-      })),
-    ),
-    resolved.skeletonKey
-      ? input.presign(resolved.skeletonKey).then((url) => ({
-          key: resolved.skeletonKey as string,
-          url,
-        }))
-      : Promise.resolve(null),
+    resolved.idleKey
+      ? input.presign(resolved.idleKey).then((url) => [
+          { pose: "idle" as const, key: resolved.idleKey as string, url },
+        ])
+      : Promise.resolve([]),
   ]);
 
   return {
@@ -115,7 +131,7 @@ export async function buildAssetPlan(input: {
     faction: resolved.faction,
     background: resolved.background,
     expiresIn: PRESIGN_SECONDS,
-    skeleton,
+    skeleton: null,
     animations,
     pieces,
     missing: resolved.missing,
@@ -134,7 +150,7 @@ export async function loadBuilderPlan(token: string): Promise<AssetPlan> {
       objectExists(config, cacheKey),
     ]);
 
-    const manifest = manifestResult.status === "fulfilled" ? manifestResult.value : null;
+    const library = manifestResult.status === "fulfilled" ? manifestResult.value : null;
     const cached = cacheResult.status === "fulfilled" ? cacheResult.value : false;
     if (manifestResult.status === "rejected") {
       console.error(
@@ -149,7 +165,7 @@ export async function loadBuilderPlan(token: string): Promise<AssetPlan> {
       );
     }
 
-    if (!cached && !manifest) {
+    if (!cached && !library) {
       const reason =
         manifestResult.status === "rejected"
           ? "The model library could not be read, so this is a preview built from this Creation's traits."
@@ -158,9 +174,10 @@ export async function loadBuilderPlan(token: string): Promise<AssetPlan> {
     }
 
     return await buildAssetPlan({
+      tokenId: pass.tokenId,
       traits: pass.traits,
       configPresent: true,
-      manifest,
+      library,
       cacheKey,
       cacheExists: cached,
       presign: (key) => presignGet(config, key, PRESIGN_SECONDS),

@@ -1,13 +1,18 @@
 import { BEDTIME_CONTRACT } from "@/lib/creation";
+import type { PieceFit, RootSlot } from "@/lib/piece-manifest";
 
 export const PIECE_CATEGORIES = [
   "body",
   "clothes",
   "helmet",
+  "hair",
+  "hornsHair",
   "staff",
   "shield",
+  "gauntlets",
   "eyes",
   "mouth",
+  "mouthClosed",
 ] as const;
 
 export type PieceCategory = (typeof PIECE_CATEGORIES)[number];
@@ -28,10 +33,14 @@ const TRAIT_ALIASES: Record<PieceCategory, readonly string[]> = {
   body: ["Skin"],
   clothes: ["Clothes"],
   helmet: ["Helmet", "Head"],
+  hair: ["Hair", "Skin"],
+  hornsHair: ["Skin"],
   staff: ["Staff"],
   shield: ["Shield"],
+  gauntlets: ["Shield"],
   eyes: ["Eyes"],
   mouth: ["Mouth"],
+  mouthClosed: ["Mouth"],
 };
 
 const FACTION_TRAITS = ["Faction", "Kingdom", "Ultra Kingdom"] as const;
@@ -51,13 +60,13 @@ export type AssetManifest = {
 };
 
 export type MissingPiece = {
-  category: PieceCategory;
+  category: RootSlot;
   trait: string;
   reason: string;
 };
 
 export type ResolvedPiece = {
-  category: PieceCategory;
+  category: RootSlot;
   trait: string;
   key: string;
 };
@@ -87,7 +96,7 @@ export type AssetPlan =
       expiresIn: number;
       skeleton: { key: string; url: string } | null;
       animations: { pose: PoseName; key: string; url: string }[];
-      pieces: { category: PieceCategory; trait: string; key: string; url: string }[];
+      pieces: { category: RootSlot; trait: string; key: string; url: string; fit: PieceFit }[];
       missing: MissingPiece[];
     };
 
@@ -95,10 +104,14 @@ const EMPTY_PIECES = (): AssetManifest["pieces"] => ({
   body: {},
   clothes: {},
   helmet: {},
+  hair: {},
+  hornsHair: {},
   staff: {},
   shield: {},
+  gauntlets: {},
   eyes: {},
   mouth: {},
+  mouthClosed: {},
 });
 
 export function assertSafeKey(key: string) {
@@ -304,7 +317,7 @@ export function cacheObjectKey(tokenId: string) {
   if (!/^\d{1,10}$/.test(tokenId)) {
     throw new Error("Invalid token id");
   }
-  return `cache/${BEDTIME_CONTRACT.toLowerCase()}/${tokenId}.glb`;
+  return `cache/v2/${BEDTIME_CONTRACT.toLowerCase()}/${tokenId}.glb`;
 }
 
 export function samplePlan(traits: Record<string, string>, reason: string): AssetPlan {
@@ -325,6 +338,13 @@ export function pieceTitle(category: PieceCategory) {
       return "Clothes";
     case "helmet":
       return "Helmet";
+    case "hair":
+    case "hornsHair":
+      return "Hair";
+    case "gauntlets":
+      return "Gauntlets";
+    case "mouthClosed":
+      return "Mouth";
     case "staff":
       return "Staff";
     case "shield":

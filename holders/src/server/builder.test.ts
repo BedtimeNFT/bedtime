@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import test from "node:test";
 
 import * as THREE from "three";
 
 import { assembleCharacter, selectPoseClips } from "@/lib/assemble";
-import { cacheObjectKey, isGlb, parseManifest, resolvePieces } from "@/lib/manifest";
+import { cacheObjectKey, isGlb } from "@/lib/manifest";
+import { parseDetailsManifest, parseRootManifest, resolveBuild } from "@/lib/piece-manifest";
 import { buildSamplePieces } from "@/lib/sample-character";
 import { buildAssetPlan } from "@/server/builder-assets";
 import { readSpacesConfig } from "@/server/spaces";
@@ -22,59 +21,187 @@ const tokenOne = {
   Staff: "Silver Scythe",
 };
 
-function exampleManifest() {
-  const raw = JSON.parse(readFileSync(path.join(process.cwd(), "assets/manifest.example.json"), "utf8"));
-  const manifest = parseManifest(raw);
-  assert.ok(manifest);
-  return manifest;
+const token65 = {
+  Background: "Cyan",
+  Staff: "Pop Rocks Stick",
+  Skin: "Yellow",
+  Clothes: "Gum Armor",
+  Eyes: "Swirl",
+  Mouth: "Surprised Mouth",
+  Helmet: "Jawbreaker Helmet",
+  Shield: "White Chocolate",
+};
+
+function library() {
+  const root = parseRootManifest({
+    version: 1,
+    defaultFaction: "Candymen",
+    detailsKey: "nft-pieces-glb/manifest.json",
+    factionByToken: { "1": "Demons", "65": "Candymen", "10": "Mystics" },
+    animationKeysByFaction: {
+      Candymen: { idle: "nft-pieces-glb/anims/Candymen.glb" },
+      Demons: { idle: "nft-pieces-glb/anims/Demons.glb" },
+      Mystics: { idle: "nft-pieces-glb/anims/Mystics.glb" },
+    },
+    backgrounds: { Cyan: "#79d9f6", "Cold Blue": "#8ec8ea" },
+    pieces: {
+      body: {
+        "Demons/Obsidian": "nft-pieces-glb/Demons/Body/obsidian.glb",
+        "Candymen/Yellow": "nft-pieces-glb/Candymen/Body/yellow.glb",
+        "Mystics/Blue Glow": "nft-pieces-glb/Mystics/Body/blue-glow.glb",
+      },
+      clothes: {
+        "Demons/Talon Armor": "nft-pieces-glb/Demons/Clothes/talon-armor.glb",
+        "Candymen/Gum Armor": "nft-pieces-glb/Candymen/Clothes/gum-armor.glb",
+        "Mystics/Potions": "nft-pieces-glb/Mystics/Clothes/potions.glb",
+      },
+      helmet: {
+        "Demons/Fire": "nft-pieces-glb/Demons/Head/fire.glb",
+        "Candymen/Jawbreaker Helmet": "nft-pieces-glb/Candymen/Helmet/jawbreaker-helmet.glb",
+        "Mystics/Dragon": "nft-pieces-glb/Mystics/Head/dragon.glb",
+      },
+      hair: {
+        "Demons/Obsidian": "nft-pieces-glb/Demons/Hair/demon-shards-obsidian.glb",
+        "Candymen/Yellow": "nft-pieces-glb/Candymen/Hair/candy-afro-yellow.glb",
+      },
+      eyes: {
+        "Demons/Snake Eyes": "nft-pieces-glb/Demons/Eyes/snake-eyes.glb",
+        "Candymen/Swirl": "nft-pieces-glb/Candymen/Eyes/swirl.glb",
+      },
+      mouth: {
+        "Demons/Bored Mouth": "nft-pieces-glb/Demons/Mouth/bored-mouth.glb",
+        "Candymen/Surprised Mouth": "nft-pieces-glb/Candymen/Mouth/surprised-mouth.glb",
+      },
+      shield: {
+        "Demons/Kyanite": "nft-pieces-glb/Demons/Shield/kyanite.glb",
+        "Candymen/White Chocolate": "nft-pieces-glb/Candymen/Shield/white-chocolate.glb",
+      },
+      staff: {
+        "Demons/Silver Scythe": "nft-pieces-glb/Demons/Staff/silver-scythe.glb",
+        "Candymen/Pop Rocks Stick": "nft-pieces-glb/Candymen/Staff/pop-rocks-stick.glb",
+      },
+    },
+  });
+  const details = parseDetailsManifest({
+    factions: {
+      Candymen: {
+        categories: {
+          Clothes: {
+            "Gum Armor": {
+              key: "nft-pieces-glb/Candymen/Clothes/gum-armor.glb",
+              hide_body_parts: ["Feet"],
+              mask_mode: "shrink",
+              vertex_offsets: { Legs: { "2": [1, 0, 0] } },
+            },
+          },
+          Hair: {
+            "Candy Afro / Yellow": {
+              key: "nft-pieces-glb/Candymen/Hair/candy-afro-yellow.glb",
+              morphs: { SK_Candymen_Hair_Candy_Afro: ["Helmet_Jawbreaker"] },
+            },
+          },
+        },
+      },
+    },
+    tokenOverrides: {
+      "65": {
+        clothes: {
+          key: "nft-pieces-glb/Candymen/Clothes/gum-armor--tok65.glb",
+          hide_body_parts: ["Feet"],
+          mask_mode: "shrink",
+          vertex_offsets: { Legs: { "2": [-0.02, 0, 0] } },
+        },
+        helmet: { key: "nft-pieces-glb/Candymen/Helmet/jawbreaker-helmet--tok65.glb" },
+        hair: {
+          key: "nft-pieces-glb/Candymen/Hair/candy-afro--tok65.glb",
+          morphs: { SK_Candymen_Hair_Candy_Afro: ["Helmet_Jawbreaker"] },
+        },
+      },
+      "10": {
+        clothes: {
+          key: "nft-pieces-glb/Mystics/Clothes/potions--tok10.glb",
+          hide_body_parts: ["Arms", "Feet", "Legs"],
+          mask_mode: "shrink",
+        },
+      },
+    },
+  });
+  assert.ok(root);
+  assert.ok(details);
+  return { root, details };
 }
 
-test("the example manifest maps a Creation onto piece keys", () => {
-  const manifest = exampleManifest();
-  const resolved = resolvePieces(tokenOne, manifest);
-  assert.equal(resolved.faction, "kingdom");
+test("the root manifest maps a Creation onto piece keys", () => {
+  const { root, details } = library();
+  const resolved = resolveBuild("1", tokenOne, root, details);
+  assert.equal(resolved.faction, "Demons");
   assert.equal(resolved.background, "#8ec8ea");
   assert.deepEqual(
-    resolved.pieces.map((piece) => [piece.category, piece.trait, piece.key]),
+    resolved.pieces.map((piece) => [piece.category, piece.key]),
     [
-      ["body", "Obsidian", "pieces/body/kingdom/obsidian.glb"],
-      ["clothes", "Talon Armor", "pieces/clothes/talon-armor.glb"],
-      ["helmet", "Fire", "pieces/helmet/fire.glb"],
-      ["staff", "Silver Scythe", "pieces/staff/silver-scythe.glb"],
-      ["shield", "Kyanite", "pieces/shield/kyanite.glb"],
-      ["eyes", "Snake Eyes", "pieces/eyes/snake-eyes.glb"],
-      ["mouth", "Bored Mouth", "pieces/mouth/bored-mouth.glb"],
+      ["body", "nft-pieces-glb/Demons/Body/obsidian.glb"],
+      ["clothes", "nft-pieces-glb/Demons/Clothes/talon-armor.glb"],
+      ["helmet", "nft-pieces-glb/Demons/Head/fire.glb"],
+      ["hair", "nft-pieces-glb/Demons/Hair/demon-shards-obsidian.glb"],
+      ["eyes", "nft-pieces-glb/Demons/Eyes/snake-eyes.glb"],
+      ["mouth", "nft-pieces-glb/Demons/Mouth/bored-mouth.glb"],
+      ["staff", "nft-pieces-glb/Demons/Staff/silver-scythe.glb"],
+      ["shield", "nft-pieces-glb/Demons/Shield/kyanite.glb"],
     ],
   );
-  assert.equal(resolved.missing.length, 0);
-  assert.equal(resolved.skeletonKey, "rigs/ultra-kingdoms.glb");
-  assert.deepEqual(resolved.animationKeys, [{ pose: "idle", key: "anims/kingdom/idle.glb" }]);
+  assert.equal(resolved.idleKey, "nft-pieces-glb/anims/Demons.glb");
 });
 
-test("a faction trait picks the faction body, and a missing trait is reported", () => {
-  const manifest = exampleManifest();
-  const factioned = resolvePieces({ ...tokenOne, Faction: "Frostlanders" }, manifest);
-  assert.equal(factioned.pieces.find((piece) => piece.category === "body")?.key, "pieces/body/frostlanders/obsidian.glb");
-  assert.deepEqual(factioned.animationKeys, [{ pose: "idle", key: "anims/frostlanders/idle.glb" }]);
+test("token overrides replace the shared clothes, helmet, and hair", () => {
+  const { root, details } = library();
+  const resolved = resolveBuild("65", token65, root, details);
+  assert.equal(resolved.faction, "Candymen");
+  assert.equal(
+    resolved.pieces.find((piece) => piece.category === "clothes")?.key,
+    "nft-pieces-glb/Candymen/Clothes/gum-armor--tok65.glb",
+  );
+  assert.equal(
+    resolved.pieces.find((piece) => piece.category === "helmet")?.key,
+    "nft-pieces-glb/Candymen/Helmet/jawbreaker-helmet--tok65.glb",
+  );
+  const hair = resolved.pieces.find((piece) => piece.category === "hair");
+  assert.equal(hair?.key, "nft-pieces-glb/Candymen/Hair/candy-afro--tok65.glb");
+  assert.equal(hair?.fit.morph, "Helmet_Jawbreaker");
+  assert.deepEqual(hair && resolved.pieces.find((piece) => piece.category === "clothes")?.fit.hideBodyParts, ["Feet"]);
 
-  const missing = resolvePieces({ ...tokenOne, Skin: "Pearl" }, manifest);
+  const mystic = resolveBuild(
+    "10",
+    {
+      Background: "Purple",
+      Staff: "Lightning Rune Staff",
+      Skin: "Blue Glow",
+      Clothes: "Potions",
+      Eyes: "Surprised",
+      Mouth: "Base Mouth",
+      Head: "Dragon",
+      Shield: "No Shield",
+    },
+    root,
+    details,
+  );
+  assert.equal(mystic.pieces.find((piece) => piece.category === "clothes")?.key, "nft-pieces-glb/Mystics/Clothes/potions--tok10.glb");
+  assert.equal(mystic.pieces.some((piece) => piece.category === "hair"), false);
+  assert.equal(mystic.pieces.some((piece) => piece.category === "shield"), false);
+});
+
+test("a missing trait is reported and empty traits are skipped", () => {
+  const { root, details } = library();
+  const missing = resolveBuild("1", { ...tokenOne, Skin: "Pearl" }, root, details);
   assert.equal(missing.missing.some((piece) => piece.category === "body" && piece.trait === "Pearl"), true);
   assert.equal(missing.pieces.some((piece) => piece.category === "body"), false);
-});
 
-test("empty traits are skipped and Helmet wins over Head", () => {
-  const manifest = exampleManifest();
-  const resolved = resolvePieces(
-    { ...tokenOne, Mouth: "None", Helmet: "Crown", Head: "Fire" },
-    manifest,
-  );
+  const resolved = resolveBuild("1", { ...tokenOne, Mouth: "None", Helmet: "Crown", Head: "Fire" }, root, details);
   assert.equal(resolved.pieces.some((piece) => piece.category === "mouth"), false);
-  assert.equal(resolved.missing.some((piece) => piece.category === "mouth"), false);
   assert.equal(resolved.missing.some((piece) => piece.category === "helmet" && piece.trait === "Crown"), true);
 });
 
 test("unsafe manifest keys are dropped", () => {
-  const manifest = parseManifest({
+  const manifest = parseRootManifest({
     version: 1,
     pieces: {
       body: {
@@ -86,13 +213,13 @@ test("unsafe manifest keys are dropped", () => {
   assert.ok(manifest);
   assert.equal(manifest.pieces.body.Obsidian, undefined);
   assert.equal(manifest.pieces.body.Pearl, "pieces/body/pearl.glb");
-  assert.equal(parseManifest({ version: 2, pieces: { body: {} } }), null);
+  assert.equal(parseRootManifest({ version: 2, pieces: { body: { Pearl: "pieces/body/pearl.glb" } } }), null);
 });
 
 test("cached characters are keyed by collection and token id", () => {
   assert.equal(
     cacheObjectKey("1"),
-    "cache/0x013bb688d14a14185e218208ba07bb501e367edb/1.glb",
+    "cache/v2/0x013bb688d14a14185e218208ba07bb501e367edb/1.glb",
   );
   assert.throws(() => cacheObjectKey("../1"), /Invalid token id/);
   assert.equal(isGlb(Uint8Array.of(0x67, 0x6c, 0x54, 0x46, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), true);
@@ -101,9 +228,10 @@ test("cached characters are keyed by collection and token id", () => {
 
 test("asset plans stay on the sample preview until Spaces and a manifest exist", async () => {
   const sample = await buildAssetPlan({
+    tokenId: "1",
     traits: tokenOne,
     configPresent: false,
-    manifest: null,
+    library: null,
     cacheKey: null,
     cacheExists: false,
     presign: async () => {
@@ -114,9 +242,10 @@ test("asset plans stay on the sample preview until Spaces and a manifest exist",
 
   const keys: string[] = [];
   const cached = await buildAssetPlan({
+    tokenId: "1",
     traits: tokenOne,
     configPresent: true,
-    manifest: exampleManifest(),
+    library: library(),
     cacheKey: cacheObjectKey("1"),
     cacheExists: true,
     presign: async (key) => {
@@ -128,9 +257,10 @@ test("asset plans stay on the sample preview until Spaces and a manifest exist",
   assert.deepEqual(keys, [cacheObjectKey("1")]);
 
   const pieces = await buildAssetPlan({
+    tokenId: "1",
     traits: { Skin: "Pearl", Head: "Fire" },
     configPresent: true,
-    manifest: exampleManifest(),
+    library: library(),
     cacheKey: cacheObjectKey("2"),
     cacheExists: false,
     presign: async (key) => `https://example.com/${key}`,
@@ -139,31 +269,31 @@ test("asset plans stay on the sample preview until Spaces and a manifest exist",
   if (pieces.mode !== "pieces") return;
   assert.equal(pieces.pieces.some((piece) => piece.category === "body"), false);
   assert.equal(pieces.missing.some((piece) => piece.trait === "Pearl"), true);
-  assert.equal(pieces.pieces.some((piece) => piece.key === "pieces/helmet/fire.glb"), true);
+  assert.equal(pieces.pieces.some((piece) => piece.key === "nft-pieces-glb/Demons/Head/fire.glb"), true);
 });
 
 test("Spaces config is absent until the bucket env vars are set", () => {
   const previous = {
-    key: process.env.SPACES_KEY,
-    secret: process.env.SPACES_SECRET,
-    bucket: process.env.SPACES_BUCKET,
+    key: process.env.DO_SPACES_ACCESS_KEY,
+    secret: process.env.DO_SPACES_SECRET_KEY,
+    bucket: process.env.DO_SPACES_BUCKET,
   };
-  delete process.env.SPACES_KEY;
-  delete process.env.SPACES_SECRET;
-  delete process.env.SPACES_BUCKET;
+  delete process.env.DO_SPACES_ACCESS_KEY;
+  delete process.env.DO_SPACES_SECRET_KEY;
+  delete process.env.DO_SPACES_BUCKET;
   assert.equal(readSpacesConfig(), null);
-  process.env.SPACES_KEY = "key";
-  process.env.SPACES_SECRET = "secret";
-  process.env.SPACES_BUCKET = "bedtime-characters";
-  delete process.env.SPACES_REGION;
-  delete process.env.SPACES_ENDPOINT;
+  process.env.DO_SPACES_ACCESS_KEY = "key";
+  process.env.DO_SPACES_SECRET_KEY = "secret";
+  process.env.DO_SPACES_BUCKET = "bedtime-characters";
+  delete process.env.DO_SPACES_REGION;
+  delete process.env.DO_SPACES_ENDPOINT;
   const config = readSpacesConfig();
   assert.equal(config?.bucket, "bedtime-characters");
   assert.equal(config?.region, "nyc3");
   assert.equal(config?.endpoint, "https://nyc3.digitaloceanspaces.com");
-  restore("SPACES_KEY", previous.key);
-  restore("SPACES_SECRET", previous.secret);
-  restore("SPACES_BUCKET", previous.bucket);
+  restore("DO_SPACES_ACCESS_KEY", previous.key);
+  restore("DO_SPACES_SECRET_KEY", previous.secret);
+  restore("DO_SPACES_BUCKET", previous.bucket);
 });
 
 test("the sample character shares one skeleton and plays idle", () => {

@@ -350,6 +350,7 @@ async function loadCharacter(
           trait: piece.trait,
           scene: gltf.scene,
           clips: gltf.animations,
+          fit: piece.fit,
         });
       }, () => failures.push(`${pieceTitle(piece.category)} (${piece.trait}) could not be loaded.`)),
     );
@@ -359,10 +360,7 @@ async function loadCharacter(
   for (const animation of plan.animations) {
     jobs.push(
       attempt(signal, () => loadGlb(animation.url, signal), (gltf) => {
-        for (const clip of gltf.animations) {
-          clip.name = animation.pose;
-          animationClips.push(clip);
-        }
+        animationClips.push(...gltf.animations);
       }, () => failures.push(`The ${animation.pose} animation could not be loaded.`)),
     );
   }
@@ -383,7 +381,7 @@ async function loadCharacter(
     };
   }
 
-  const assembled = assembleCharacter({ pieces: loaded, animationClips });
+  const assembled = assembleCharacter({ pieces: loaded, animationClips, scale: 0.01 });
   const notes = [...missingNotes, ...failures, ...assembled.warnings];
   if (missingNotes.length || failures.length) notes.push("Showing everything that loaded.");
   const canCache =

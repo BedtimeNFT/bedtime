@@ -69,6 +69,11 @@ The app can already read Ethereum without this. With it, “which Creations does
 | `BUILDER_URL` | Leave blank until the partner’s builder is ready. Then set it to their web address, for example `https://builder.example.com/create`. Holders are sent there with a pass. |
 | `NEXT_PUBLIC_APP_URL` | Once this is live, set `https://app.bedtimecreations.com` so the signature names that site. |
 | `IPFS_GATEWAY` | Only if artwork stops loading. A gateway address that ends in `/ipfs/`. |
+| `DO_SPACES_ACCESS_KEY` | Access key for the private DigitalOcean Space that stores character pieces. Leave blank to show the built-in preview. |
+| `DO_SPACES_SECRET_KEY` | Secret for that Space. |
+| `DO_SPACES_BUCKET` | Bucket name, `bedtime-nft-characters`. |
+| `DO_SPACES_REGION` | `nyc3`. |
+| `DO_SPACES_ENDPOINT` | `https://nyc3.digitaloceanspaces.com`. |
 
 ## Put it on the internet (the lasting public link)
 
@@ -177,9 +182,9 @@ function Builder() {
 }
 ```
 
-The hook reads `?token=` on the builder’s own URL, checks it with the gate, and keeps the Creation in memory. Until `BUILDER_URL` is set, this app’s `/builder` page does that job and shows the artwork, the traits, and the words “Builder goes here”.
+The hook reads `?token=` on the builder’s own URL, checks it with the gate, and keeps the Creation in memory. Until `BUILDER_URL` is set, this app’s `/builder` page does that job: it shows the artwork, the traits, and the Ultra Kingdoms character built from those traits. Traits stay locked to the NFT. Piece files, the manifest format, and the Spaces settings are described in [ASSET-MANIFEST.md](ASSET-MANIFEST.md).
 
-Trait order used on screen: Background, Skin, Eyes, Mouth, Head, Clothes, Shield, Staff.
+Trait order used on screen: Background, Skin, Eyes, Mouth, Head, Clothes, Shield, Staff. The 3D helmet uses the Helmet trait when the NFT has one, and the Head trait otherwise.
 
 ## What “verified” means
 

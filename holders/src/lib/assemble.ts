@@ -108,6 +108,7 @@ function takeClips(
     const retargeted = retargetClip(clip, names);
     if (!retargeted) continue;
     retargeted.name = pose;
+    if (pose === "idle") sanitizeIdleClip(retargeted, root);
     bucket.set(pose, retargeted);
   }
 }
@@ -129,6 +130,147 @@ function retargetClip(clip: THREE.AnimationClip, names: Set<string>) {
   }
   if (!tracks.length) return null;
   return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+}
+
+
+const KNEE_VALGUS_THRESHOLD_RAD = (5 * Math.PI) / 180;
+const SHOULDER_RELAX_RAD = (36 * Math.PI) / 180;
+
+function sanitizeIdleClip(clip: THREE.AnimationClip, root: THREE.Object3D) {
+  const quatTracks = new Map<string, THREE.QuaternionKeyframeTrack>();
+  for (const track of clip.tracks) {
+    if (track instanceof THREE.QuaternionKeyframeTrack && track.name.endsWith(".quaternion")) {
+      quatTracks.set(track.name.slice(0, -".quaternion".length), track);
+    }
+  }
+
+  // 1. Straighten knock-kneed (valgus) idle legs: knees are sagittal hinges (local Z),
+  //    so large Y rotation on calf_l / calf_r bends the knees inward.
+  const hasKneeValgus = ["calf_l", "calf_r"].some((name) => {
+    const track = quatTracks.get(name);
+    if (!track || track.values.length < 4) return false;
+    const q = new THREE.Quaternion(track.values[0], track.values[1], track.values[2], track.values[3]);
+    const e = new THREE.Euler().setFromQuaternion(q, "XYZ");
+    return Math.abs(e.y) > KNEE_VALGUS_THRESHOLD_RAD;
+  });
+
+  if (hasKneeValgus) {
+    const tmpQ = new THREE.Quaternion();
+    const tmpE = new THREE.Euler(0, 0, 0, "XYZ");
+    const restE = new THREE.Euler(0, 0, 0, "XYZ");
+
+    for (const name of ["calf_l", "calf_r"]) {
+      const track = quatTracks.get(name);
+      if (!track) continue;
+      for (let i = 0; i + 3 < track.values.length; i += 4) {
+        tmpQ.set(track.values[i]!, track.values[i + 1]!, track.values[i + 2]!, track.values[i + 3]!);
+        tmpE.setFromQuaternion(tmpQ, "XYZ");
+        tmpE.x = 0;
+        tmpE.y = 0;
+        tmpQ.setFromEuler(tmpE);
+        track.values[i] = tmpQ.x;
+        track.values[i + 1] = tmpQ.y;
+        track.values[i + 2] = tmpQ.z;
+        track.values[i + 3] = tmpQ.w;
+      }
+    }
+
+    for (const name of ["thigh_l", "thigh_r", "foot_l", "foot_r"]) {
+      const track = quatTracks.get(name);
+      const bone = findAttachPoint(root, name);
+      if (!track || !bone) continue;
+      restE.setFromQuaternion(bone.quaternion, "XYZ");
+      for (let i = 0; i + 3 < track.values.length; i += 4) {
+        tmpQ.set(track.values[i]!, track.values[i + 1]!, track.values[i + 2]!, track.values[i + 3]!);
+        tmpE.setFromQuaternion(tmpQ, "XYZ");
+        tmpE.x = restE.x;
+        tmpE.y = restE.y;
+        tmpQ.setFromEuler(tmpE);
+        track.values[i] = tmpQ.x;
+        track.values[i + 1] = tmpQ.y;
+        track.values[i + 2] = tmpQ.z;
+        track.values[i + 3] = tmpQ.w;
+      }
+    }
+  }
+
+  // 2. Open clasped-over-groin idle arms (e.g. NPC talk/idle clips) so shields and staves
+  //    sit cleanly at the character's sides instead of intersecting the legs, while
+  //    preserving the clip's subtle breathing/sway motion via delta rotation.
+  if (areIdleHandsClasped(quatTracks, root)) {
+    const down = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), SHOULDER_RELAX_RAD);
+    for (const name of ["upperarm_l", "upperarm_r"]) {
+      const track = quatTracks.get(name);
+      const bone = findAttachPoint(root, name);
+      if (!track || !bone || track.values.length < 4) continue;
+      const target = bone.quaternion.clone().multiply(down);
+      shiftTrackFromFrameZero(track, target);
+    }
+    const relaxedElbow = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.15, -0.15, -0.42, "XYZ"));
+    for (const name of ["lowerarm_l", "lowerarm_r"]) {
+      const track = quatTracks.get(name);
+      if (!track || track.values.length < 4) continue;
+      shiftTrackFromFrameZero(track, relaxedElbow);
+    }
+  }
+}
+
+function areIdleHandsClasped(
+  quatTracks: Map<string, THREE.QuaternionKeyframeTrack>,
+  root: THREE.Object3D,
+) {
+  const pelvis = findAttachPoint(root, "pelvis");
+  const thighL = findAttachPoint(root, "thigh_l");
+  const thighR = findAttachPoint(root, "thigh_r");
+  const handL = findAttachPoint(root, "hand_l");
+  const handR = findAttachPoint(root, "hand_r");
+  if (!pelvis || !thighL || !thighR || !handL || !handR) return false;
+
+  // Snapshot affected bones, evaluate frame 0, measure hand clearance, then restore.
+  const saved: Array<{ node: THREE.Object3D; q: THREE.Quaternion }> = [];
+  for (const [name, track] of quatTracks) {
+    if (track.values.length < 4) continue;
+    const node = findAttachPoint(root, name);
+    if (!node) continue;
+    saved.push({ node, q: node.quaternion.clone() });
+    node.quaternion.set(track.values[0]!, track.values[1]!, track.values[2]!, track.values[3]!);
+  }
+  root.updateWorldMatrix(true, true);
+
+  const pPelvis = new THREE.Vector3();
+  const pThighL = new THREE.Vector3();
+  const pThighR = new THREE.Vector3();
+  const pHandL = new THREE.Vector3();
+  const pHandR = new THREE.Vector3();
+  pelvis.getWorldPosition(pPelvis);
+  thighL.getWorldPosition(pThighL);
+  thighR.getWorldPosition(pThighR);
+  handL.getWorldPosition(pHandL);
+  handR.getWorldPosition(pHandR);
+
+  for (const entry of saved) entry.node.quaternion.copy(entry.q);
+  root.updateWorldMatrix(true, true);
+
+  const hipWidth = Math.abs(pThighL.x - pThighR.x);
+  if (hipWidth <= 1e-4) return false;
+  const handLX = Math.abs(pHandL.x - pPelvis.x);
+  const handRX = Math.abs(pHandR.x - pPelvis.x);
+  // Hands pulled within ~1.1x hip width of centerline sit right over the groin/thighs.
+  return handLX < hipWidth * 1.1 && handRX < hipWidth * 1.1;
+}
+
+function shiftTrackFromFrameZero(track: THREE.QuaternionKeyframeTrack, targetFrameZero: THREE.Quaternion) {
+  const q0 = new THREE.Quaternion(track.values[0], track.values[1], track.values[2], track.values[3]);
+  const delta = targetFrameZero.clone().multiply(q0.invert());
+  const tmp = new THREE.Quaternion();
+  for (let i = 0; i + 3 < track.values.length; i += 4) {
+    tmp.set(track.values[i]!, track.values[i + 1]!, track.values[i + 2]!, track.values[i + 3]!);
+    tmp.premultiply(delta).normalize();
+    track.values[i] = tmp.x;
+    track.values[i + 1] = tmp.y;
+    track.values[i + 2] = tmp.z;
+    track.values[i + 3] = tmp.w;
+  }
 }
 
 function attachPiece(piece: LoadedPiece, root: THREE.Object3D, warnings: string[]) {
@@ -186,6 +328,11 @@ function parentToBone(
     object.position.set(0, 0, 0);
     object.rotation.set(0, 0, 0);
     object.scale.set(1, 1, 1);
+    if (wanted === "SOCKET_weapon_r") {
+      // Weapon meshes are authored upright along +Y in glTF, whereas SOCKET_weapon_r's
+      // upright/outward hold axis is -Z (its +Y points sideways across the torso and legs).
+      object.rotation.set(-Math.PI / 2, 0, 0);
+    }
   }
   bone.add(object);
 }

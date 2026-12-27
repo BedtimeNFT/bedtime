@@ -1,46 +1,46 @@
 {
-    "name": "Bedtime Creations Companions #649",
-    "description": "",
-    "image": "https://bedtime-omega.vercel.app/nft/images/649.png",
-    "dna": "e34bc48db3b7494ab8c3894890bdb037c7f72405",
-    "edition": 649,
-    "date": 1701903687777,
-    "attributes": [
-        {
-            "trait_type": "Background",
-            "value": "Factions Yellow"
-        },
-        {
-            "trait_type": "Faction",
-            "value": "Candylanders"
-        },
-        {
-            "trait_type": "Creature",
-            "value": "Bonbon"
-        },
-        {
-            "trait_type": "Bonbon/Wings",
-            "value": "Candy Foil"
-        },
-        {
-            "trait_type": "Bonbon/Body",
-            "value": "Blue Sugar"
-        },
-        {
-            "trait_type": "Bonbon/Mane and Tail",
-            "value": "Pink Candy"
-        },
-        {
-            "trait_type": "Bonbon/Eyes",
-            "value": "Gold"
-        },
-        {
-            "trait_type": "Bonbon/Hooves",
-            "value": "Lemon"
-        },
-        {
-            "trait_type": "Grade",
-            "value": "Diamond"
-        }
-    ]
+  "name": "Bedtime Creations Companions #649",
+  "description": "",
+  "image": "https://bedtime-omega.vercel.app/nft/images/649.png",
+  "dna": "e34bc48db3b7494ab8c3894890bdb037c7f72405",
+  "edition": 649,
+  "date": 1701903687777,
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Purple Summon"
+    },
+    {
+      "trait_type": "Faction",
+      "value": "Mystics"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Solstice"
+    },
+    {
+      "trait_type": "Solstice/Body",
+      "value": "Spirit"
+    },
+    {
+      "trait_type": "Solstice/Mane and Tail",
+      "value": "Mystical"
+    },
+    {
+      "trait_type": "Solstice/Eyes",
+      "value": "Golden glare"
+    },
+    {
+      "trait_type": "Solstice/Horns",
+      "value": "Spring curved"
+    },
+    {
+      "trait_type": "Solstice/Hooves",
+      "value": "Blue"
+    },
+    {
+      "trait_type": "Grade",
+      "value": "Emerald"
+    }
+  ]
 }

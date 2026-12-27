@@ -1,42 +1,50 @@
 {
-    "name": "Bedtime Creations Companions #317",
-    "description": "",
-    "image": "https://bedtime-omega.vercel.app/nft/images/317.png",
-    "dna": "ac1b02ab847b2f65f062ef57cb736d6dd827f1bb",
-    "edition": 317,
-    "date": 1701902859458,
-    "attributes": [
-        {
-            "trait_type": "Background",
-            "value": "Deadwood Forest"
-        },
-        {
-            "trait_type": "Faction",
-            "value": "Woodlanders"
-        },
-        {
-            "trait_type": "Creature",
-            "value": "Sylvan"
-        },
-        {
-            "trait_type": "Sylvan/Body",
-            "value": "Foliage"
-        },
-        {
-            "trait_type": "Sylvan/Faces",
-            "value": "Pastel Foliage"
-        },
-        {
-            "trait_type": "Sylvan/Branches",
-            "value": "Rose Fern"
-        },
-        {
-            "trait_type": "Sylvan/Accessories",
-            "value": "Dual Blade"
-        },
-        {
-            "trait_type": "Grade",
-            "value": "Diamond"
-        }
-    ]
+  "name": "Bedtime Creations Companions #317",
+  "description": "",
+  "image": "https://bedtime-omega.vercel.app/nft/images/317.png",
+  "dna": "ac1b02ab847b2f65f062ef57cb736d6dd827f1bb",
+  "edition": 317,
+  "date": 1701902859458,
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Portals"
+    },
+    {
+      "trait_type": "Faction",
+      "value": "Candylanders"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Sugarplum"
+    },
+    {
+      "trait_type": "Sugarplum/Wings",
+      "value": "Candy Citrus"
+    },
+    {
+      "trait_type": "Sugarplum/Body",
+      "value": "Blue"
+    },
+    {
+      "trait_type": "Sugarplum/Face",
+      "value": "Blue Smile"
+    },
+    {
+      "trait_type": "Sugarplum/Tunic",
+      "value": "Blues 2"
+    },
+    {
+      "trait_type": "Sugarplum/Hair",
+      "value": "Long Blue"
+    },
+    {
+      "trait_type": "Sugarplum/Accessories",
+      "value": "Magic"
+    },
+    {
+      "trait_type": "Grade",
+      "value": "Diamond"
+    }
+  ]
 }

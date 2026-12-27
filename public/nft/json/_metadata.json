@@ -3769,31 +3769,39 @@
     "attributes": [
       {
         "trait_type": "Background",
-        "value": "Deadwood Forest"
+        "value": "Portals"
       },
       {
         "trait_type": "Faction",
-        "value": "Woodlanders"
+        "value": "Candylanders"
       },
       {
         "trait_type": "Creature",
-        "value": "Sylvan"
+        "value": "Sugarplum"
       },
       {
-        "trait_type": "Sylvan/Body",
-        "value": "Foliage"
+        "trait_type": "Sugarplum/Wings",
+        "value": "Candy Citrus"
       },
       {
-        "trait_type": "Sylvan/Faces",
-        "value": "Pastel Foliage"
+        "trait_type": "Sugarplum/Body",
+        "value": "Blue"
       },
       {
-        "trait_type": "Sylvan/Branches",
-        "value": "Rose Fern"
+        "trait_type": "Sugarplum/Face",
+        "value": "Blue Smile"
       },
       {
-        "trait_type": "Sylvan/Accessories",
-        "value": "Dual Blade"
+        "trait_type": "Sugarplum/Tunic",
+        "value": "Blues 2"
+      },
+      {
+        "trait_type": "Sugarplum/Hair",
+        "value": "Long Blue"
+      },
+      {
+        "trait_type": "Sugarplum/Accessories",
+        "value": "Magic"
       },
       {
         "trait_type": "Grade",
@@ -10465,35 +10473,35 @@
     "attributes": [
       {
         "trait_type": "Background",
-        "value": "Candyland Pattern"
+        "value": "Blue Summon"
       },
       {
         "trait_type": "Faction",
-        "value": "Mystics"
+        "value": "Candylanders"
       },
       {
         "trait_type": "Creature",
-        "value": "Astrea"
+        "value": "Sprinkle"
       },
       {
-        "trait_type": "Astrea/Aura",
-        "value": "Origin"
+        "trait_type": "Sprinkle/Body",
+        "value": "Sugar Sprinkle"
       },
       {
-        "trait_type": "Astrea/Body",
-        "value": "Origin"
+        "trait_type": "Sprinkle/Mane and Tail",
+        "value": "Caramel"
       },
       {
-        "trait_type": "Astrea/Head",
-        "value": "Ethereal"
+        "trait_type": "Sprinkle/Eyes",
+        "value": "Red"
       },
       {
-        "trait_type": "Astrea/Face",
-        "value": "Origin"
+        "trait_type": "Sprinkle/Horns",
+        "value": "Magical"
       },
       {
-        "trait_type": "Astrea/Wings",
-        "value": "Origin"
+        "trait_type": "Sprinkle/Hooves",
+        "value": "Green Candy"
       },
       {
         "trait_type": "Grade",
@@ -11655,31 +11663,35 @@
     "attributes": [
       {
         "trait_type": "Background",
-        "value": "Candy Forest"
+        "value": "Factions Yellow"
       },
       {
         "trait_type": "Faction",
-        "value": "Mystics"
+        "value": "Candylanders"
       },
       {
         "trait_type": "Creature",
-        "value": "Nimbus"
+        "value": "Bonbon"
       },
       {
-        "trait_type": "Nimbus/Scales",
-        "value": "Ethereal"
+        "trait_type": "Bonbon/Wings",
+        "value": "Gold Foil"
       },
       {
-        "trait_type": "Nimbus/WingsNTails",
-        "value": "Blue White"
+        "trait_type": "Bonbon/Body",
+        "value": "Candy Swirl"
       },
       {
-        "trait_type": "Nimbus/Eyes",
-        "value": "Ocean"
+        "trait_type": "Bonbon/Mane and Tail",
+        "value": "Melon"
       },
       {
-        "trait_type": "Nimbus/Accessories",
-        "value": "Golden Sky"
+        "trait_type": "Bonbon/Eyes",
+        "value": "Pink"
+      },
+      {
+        "trait_type": "Bonbon/Hooves",
+        "value": "Mango"
       },
       {
         "trait_type": "Grade",
@@ -14313,35 +14325,39 @@
     "attributes": [
       {
         "trait_type": "Background",
-        "value": "Candy Forest"
+        "value": "Frostland Pattern"
       },
       {
         "trait_type": "Faction",
-        "value": "Mystics"
+        "value": "Woodlanders"
       },
       {
         "trait_type": "Creature",
-        "value": "Zephyr"
+        "value": "Leafsong"
       },
       {
-        "trait_type": "Zephyr/Tails",
-        "value": "Amber"
+        "trait_type": "Leafsong/Body",
+        "value": "Teal Down"
       },
       {
-        "trait_type": "Zephyr/Wings",
-        "value": "Prism"
+        "trait_type": "Leafsong/Feet",
+        "value": "Gray"
       },
       {
-        "trait_type": "Zephyr/Accents",
-        "value": "Light energy"
+        "trait_type": "Leafsong/Face",
+        "value": "Yellow Glow"
       },
       {
-        "trait_type": "Zephyr/Body",
-        "value": "Blue"
+        "trait_type": "Leafsong/Hair",
+        "value": "Long White Spiked"
       },
       {
-        "trait_type": "Zephyr/Eyes",
-        "value": "Blue"
+        "trait_type": "Leafsong/Wings",
+        "value": "Autumn"
+      },
+      {
+        "trait_type": "Leafsong/Accessories",
+        "value": "Bone Dagger"
       },
       {
         "trait_type": "Grade",
@@ -16415,7 +16431,7 @@
       },
       {
         "trait_type": "Grade",
-        "value": "Ruby"
+        "value": "Emerald"
       }
     ]
   },
@@ -21145,39 +21161,39 @@
     "attributes": [
       {
         "trait_type": "Background",
-        "value": "Factions Teal"
+        "value": "Magic Summon"
       },
       {
         "trait_type": "Faction",
-        "value": "Frostlanders"
+        "value": "Demons"
       },
       {
         "trait_type": "Creature",
-        "value": "Blizzard"
+        "value": "Ashen"
       },
       {
-        "trait_type": "Blizzard/Ground",
-        "value": "Blue Hill"
+        "trait_type": "Ashen/Pedestals",
+        "value": "Midnight Adorned"
       },
       {
-        "trait_type": "Blizzard/Wings",
-        "value": "Deep Blue"
+        "trait_type": "Ashen/Wings",
+        "value": "Mossy Folded"
       },
       {
-        "trait_type": "Blizzard/Body",
-        "value": "Torqouis"
+        "trait_type": "Ashen/Body",
+        "value": "Red Goblin"
       },
       {
-        "trait_type": "Blizzard/Eyes",
-        "value": "Bright Red"
+        "trait_type": "Ashen/Head",
+        "value": "Flame Green Horned"
       },
       {
-        "trait_type": "Blizzard/Accessories",
-        "value": "Red Crystals"
+        "trait_type": "Ashen/Accessories",
+        "value": "Blue Flame"
       },
       {
         "trait_type": "Grade",
-        "value": "Diamond"
+        "value": "Emerald"
       }
     ]
   },
@@ -32231,35 +32247,35 @@
     "attributes": [
       {
         "trait_type": "Background",
-        "value": "Blue Summon"
+        "value": "Factions Orange"
       },
       {
         "trait_type": "Faction",
-        "value": "Demons"
+        "value": "Frostlanders"
       },
       {
         "trait_type": "Creature",
-        "value": "Shadowfang"
+        "value": "Frostwing"
       },
       {
-        "trait_type": "Shadowfang/Body",
-        "value": "Night Stars"
+        "trait_type": "Frostwing/Tails",
+        "value": "Legend"
       },
       {
-        "trait_type": "Shadowfang/Head",
-        "value": "Oil Spill"
+        "trait_type": "Frostwing/Wings",
+        "value": "Power Aurora"
       },
       {
-        "trait_type": "Shadowfang/Eyes",
-        "value": "Light"
+        "trait_type": "Frostwing/Body",
+        "value": "Power Aurora"
       },
       {
-        "trait_type": "Shadowfang/Feet",
-        "value": "Burned"
+        "trait_type": "Frostwing/Eyes",
+        "value": "Purple"
       },
       {
         "trait_type": "Grade",
-        "value": "Diamond"
+        "value": "Emerald"
       }
     ]
   },
@@ -35313,39 +35329,39 @@
     "attributes": [
       {
         "trait_type": "Background",
-        "value": "Factions Yellow"
+        "value": "Purple Summon"
       },
       {
         "trait_type": "Faction",
-        "value": "Candylanders"
+        "value": "Mystics"
       },
       {
         "trait_type": "Creature",
-        "value": "Bonbon"
+        "value": "Solstice"
       },
       {
-        "trait_type": "Bonbon/Wings",
-        "value": "Candy Foil"
+        "trait_type": "Solstice/Body",
+        "value": "Spirit"
       },
       {
-        "trait_type": "Bonbon/Body",
-        "value": "Blue Sugar"
+        "trait_type": "Solstice/Mane and Tail",
+        "value": "Mystical"
       },
       {
-        "trait_type": "Bonbon/Mane and Tail",
-        "value": "Pink Candy"
+        "trait_type": "Solstice/Eyes",
+        "value": "Golden glare"
       },
       {
-        "trait_type": "Bonbon/Eyes",
-        "value": "Gold"
+        "trait_type": "Solstice/Horns",
+        "value": "Spring curved"
       },
       {
-        "trait_type": "Bonbon/Hooves",
-        "value": "Lemon"
+        "trait_type": "Solstice/Hooves",
+        "value": "Blue"
       },
       {
         "trait_type": "Grade",
-        "value": "Diamond"
+        "value": "Emerald"
       }
     ]
   },

@@ -1,0 +1,9 @@
+{
+  "name": "@x402/svm",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./exact/client": "./exact-client.js"
+  }
+}

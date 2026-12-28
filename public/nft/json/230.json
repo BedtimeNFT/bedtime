@@ -1,42 +1,46 @@
 {
-    "name": "Bedtime Creations Companions #230",
-    "description": "",
-    "image": "https://bedtime-omega.vercel.app/nft/images/230.png",
-    "dna": "677ed3b6dd3b1d003d87834726a076055f963346",
-    "edition": 230,
-    "date": 1701903070854,
-    "attributes": [
-        {
-            "trait_type": "Background",
-            "value": "Candy Forest"
-        },
-        {
-            "trait_type": "Faction",
-            "value": "Mystics"
-        },
-        {
-            "trait_type": "Creature",
-            "value": "Nimbus"
-        },
-        {
-            "trait_type": "Nimbus/Scales",
-            "value": "Ethereal"
-        },
-        {
-            "trait_type": "Nimbus/WingsNTails",
-            "value": "Blue White"
-        },
-        {
-            "trait_type": "Nimbus/Eyes",
-            "value": "Ocean"
-        },
-        {
-            "trait_type": "Nimbus/Accessories",
-            "value": "Golden Sky"
-        },
-        {
-            "trait_type": "Grade",
-            "value": "Diamond"
-        }
-    ]
+  "name": "Bedtime Creations Companions #230",
+  "description": "",
+  "image": "https://bedtime-omega.vercel.app/nft/images/230.png",
+  "dna": "677ed3b6dd3b1d003d87834726a076055f963346",
+  "edition": 230,
+  "date": 1701903070854,
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Factions Yellow"
+    },
+    {
+      "trait_type": "Faction",
+      "value": "Candylanders"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bonbon"
+    },
+    {
+      "trait_type": "Bonbon/Wings",
+      "value": "Gold Foil"
+    },
+    {
+      "trait_type": "Bonbon/Body",
+      "value": "Candy Swirl"
+    },
+    {
+      "trait_type": "Bonbon/Mane and Tail",
+      "value": "Melon"
+    },
+    {
+      "trait_type": "Bonbon/Eyes",
+      "value": "Pink"
+    },
+    {
+      "trait_type": "Bonbon/Hooves",
+      "value": "Mango"
+    },
+    {
+      "trait_type": "Grade",
+      "value": "Ruby"
+    }
+  ]
 }

@@ -1,46 +1,46 @@
 {
-    "name": "Bedtime Creations Companions #184",
-    "description": "",
-    "image": "https://bedtime-omega.vercel.app/nft/images/184.png",
-    "dna": "657f0f21d7cc7cf1f7bc208e130ba2c308fc3562",
-    "edition": 184,
-    "date": 1701903036552,
-    "attributes": [
-        {
-            "trait_type": "Background",
-            "value": "Candyland Pattern"
-        },
-        {
-            "trait_type": "Faction",
-            "value": "Mystics"
-        },
-        {
-            "trait_type": "Creature",
-            "value": "Astrea"
-        },
-        {
-            "trait_type": "Astrea/Aura",
-            "value": "Origin"
-        },
-        {
-            "trait_type": "Astrea/Body",
-            "value": "Origin"
-        },
-        {
-            "trait_type": "Astrea/Head",
-            "value": "Ethereal"
-        },
-        {
-            "trait_type": "Astrea/Face",
-            "value": "Origin"
-        },
-        {
-            "trait_type": "Astrea/Wings",
-            "value": "Origin"
-        },
-        {
-            "trait_type": "Grade",
-            "value": "Diamond"
-        }
-    ]
+  "name": "Bedtime Creations Companions #184",
+  "description": "",
+  "image": "https://bedtime-omega.vercel.app/nft/images/184.png",
+  "dna": "657f0f21d7cc7cf1f7bc208e130ba2c308fc3562",
+  "edition": 184,
+  "date": 1701903036552,
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Blue Summon"
+    },
+    {
+      "trait_type": "Faction",
+      "value": "Candylanders"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Sprinkle"
+    },
+    {
+      "trait_type": "Sprinkle/Body",
+      "value": "Sugar Sprinkle"
+    },
+    {
+      "trait_type": "Sprinkle/Mane and Tail",
+      "value": "Caramel"
+    },
+    {
+      "trait_type": "Sprinkle/Eyes",
+      "value": "Red"
+    },
+    {
+      "trait_type": "Sprinkle/Horns",
+      "value": "Magical"
+    },
+    {
+      "trait_type": "Sprinkle/Hooves",
+      "value": "Green Candy"
+    },
+    {
+      "trait_type": "Grade",
+      "value": "Emerald"
+    }
+  ]
 }

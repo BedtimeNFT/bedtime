@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/.well-known/jwks.json", "destination": "/api/game/jwks" }
+  ]
+}

@@ -7,6 +7,10 @@
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
     "aos": "^3.0.0-beta.6",
+    "better-auth": "^1.7.32",
+    "ethers": "^6.18.0",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.2.0",
     "react-icons": "^4.12.0",
@@ -21,8 +25,11 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "react-scripts build && node scripts/migrate.mjs",
     "test": "react-scripts test",
+    "test:api": "node --test tests/api/*.test.js",
+    "migrate": "node scripts/migrate.mjs",
+    "dev:api": "node scripts/dev-api.mjs",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -31,6 +38,7 @@
       "react-app/jest"
     ]
   },
+  "proxy": "http://127.0.0.1:3001",
   "browserslist": {
     "production": [
       ">0.2%",

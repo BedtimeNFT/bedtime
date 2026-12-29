@@ -44,6 +44,7 @@
 }
 .site-nav a:hover, .site-nav a:focus-visible { background: #14233d; color: #fff; }
 .nav-merch { background: #14233d; color: #fff !important; }
+.nav-account { background: #fff; }
 .nav-merch:hover, .nav-merch:focus-visible { background: #ff6d54 !important; color: #14233d !important; }
 .nav-holders {
   display: inline-flex; align-items: center; min-height: 40px; margin-left: 40px; padding: 0 12px;

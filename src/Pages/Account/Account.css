@@ -104,3 +104,18 @@
   background: #fff;
   color: #14233d;
 }
+.wallet-link-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.wallet-link-panel .btn {
+  align-self: flex-start;
+  margin-top: 4px;
+  cursor: pointer;
+}
+.wallet-link-panel .btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}

@@ -127,11 +127,14 @@ That sets `RESEND_API_KEY` and `EMAIL_FROM` and turns off test mode and the admi
 
 Linking is SIWE-style:
 
-1. The signed-in player asks for a nonce.
-2. The site asks the wallet for `personal_sign` only.
-3. The server recovers the address and stores the link.
+1. The signed-in player picks a wallet. The account page lists every injected wallet the browser announces (EIP-6963: MetaMask, Brave, Rabby, Coinbase extension, and others), Coinbase Wallet / Smart Wallet, and WalletConnect for phone wallets.
+2. The player asks for a nonce.
+3. The site asks the wallet for `personal_sign` only.
+4. The server recovers the address and stores the link.
 
 No transaction is sent. Multiple wallets can be linked. A wallet can belong to only one account. Players can unlink a wallet later.
+
+WalletConnect reads `REACT_APP_WALLETCONNECT_PROJECT_ID` at build time and defaults to the public Reown project id already used by `app.bedtimecreations.com`. On the Reown dashboard, allowlist `bedtimecreations.com`, `www.bedtimecreations.com`, `localhost`, and the Vercel preview hosts (`bedtime-*-bedtime-creations.vercel.app`).
 
 NFT ownership is read server-side:
 

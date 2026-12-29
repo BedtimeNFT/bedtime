@@ -76,9 +76,7 @@ const SignUp = () => {
             </p>
             {done ? (
               <p className="account-ok">
-                {status?.mailSink
-                  ? "Account created. Email is in test mode, so ask the test admin for your verification link. You can use the website now, and the game after verification."
-                  : "Check your email to verify the account. You can use the website after signing in, and the game after verification."}{" "}
+                Account created! You'll be approved automatically in about 30 seconds. You can use the website now, and log into the game in a moment.{" "}
                 <a href="/account">Go to your account</a>
               </p>
             ) : (

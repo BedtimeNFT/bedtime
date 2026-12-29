@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Hero.css";
 
@@ -11,6 +11,23 @@ import MusicLogo from "../../assets/music.webp";
 import { PLAYLIST, trackUrl } from "../../data/playlist";
 
 const SESSION_KEY = "bedtime-music";
+const MINIMIZE_KEY = "bedtime-music-minimized";
+
+function readMinimized() {
+  try {
+    return localStorage.getItem(MINIMIZE_KEY) === "1";
+  } catch (error) {
+    return false;
+  }
+}
+
+function writeMinimized(minimized) {
+  try {
+    localStorage.setItem(MINIMIZE_KEY, minimized ? "1" : "0");
+  } catch (error) {
+    /* private mode */
+  }
+}
 
 function shuffle(tracks) {
   const copy = tracks.slice();
@@ -26,6 +43,8 @@ function shuffle(tracks) {
 const Hero = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTrack, setCurrentTrack] = useState(null);
+  const [minimized, setMinimized] = useState(readMinimized);
+  const [dockTop, setDockTop] = useState(76);
   const nowPlaying = currentTrack ? currentTrack.title : "";
   const audioRef = useRef(null);
   const orderRef = useRef([]);
@@ -33,6 +52,24 @@ const Hero = () => {
   const skipsRef = useRef(0);
   const stallRef = useRef(null);
   const startedRef = useRef(false);
+
+  useEffect(() => {
+    const header = document.querySelector(".site-header");
+    if (!header) return undefined;
+    const updateDockTop = () => {
+      setDockTop(Math.ceil(header.getBoundingClientRect().bottom) + 8);
+    };
+    updateDockTop();
+    window.addEventListener("resize", updateDockTop);
+    return () => {
+      window.removeEventListener("resize", updateDockTop);
+    };
+  }, []);
+
+  const setMinimizedState = (next) => {
+    setMinimized(next);
+    writeMinimized(next);
+  };
 
   const remember = (on) => {
     try {
@@ -155,39 +192,69 @@ const Hero = () => {
     <div className="banner" id="home">
       <div className="bannercenter">
       <img src={LogoBoy} alt="Logo Boy" className="logonav" width={400} height={400} loading="eager" decoding="async" />
-        <div className="music-dock">
-          {currentTrack ? (
-            <div className="now-playing">
-              <Link
-                to="/music"
-                className="now-playing-info"
-                title={`Now playing: ${currentTrack.title}${currentTrack.artist ? ` by ${currentTrack.artist}` : ""}. See all songs`}
-              >
-                <span className="now-playing-label">Now playing</span>
-                <span className="now-playing-title">{currentTrack.title}</span>
-                {currentTrack.artist ? (
-                  <span className="now-playing-artist">{currentTrack.artist}</span>
-                ) : null}
-              </Link>
-              <button type="button" onClick={skip} aria-label="Next song">
-                Next
-              </button>
-            </div>
+        <div
+          className={minimized ? "music-dock is-minimized" : "music-dock"}
+          style={{
+            top: `calc(${dockTop}px + env(safe-area-inset-top, 0px))`,
+          }}
+        >
+          {minimized ? (
+            <button
+              className={isPlaying ? "musicbtn is-on" : "musicbtn"}
+              type="button"
+              onClick={() => setMinimizedState(false)}
+              aria-expanded="false"
+              aria-label="Expand music player"
+              title={nowPlaying ? `Now playing: ${nowPlaying}` : "Expand music player"}
+            >
+              <img width="50" height="50" src={MusicLogo} alt="" loading="eager" decoding="async" />
+            </button>
           ) : (
-            <Link to="/music" className="music-page-link" aria-label="Open the Music page">
-              Music
-            </Link>
+            <>
+              {currentTrack ? (
+                <div className="now-playing">
+                  <Link
+                    to="/music"
+                    className="now-playing-info"
+                    title={`Now playing: ${currentTrack.title}${currentTrack.artist ? ` by ${currentTrack.artist}` : ""}. See all songs`}
+                  >
+                    <span className="now-playing-label">Now playing</span>
+                    <span className="now-playing-title">{currentTrack.title}</span>
+                    {currentTrack.artist ? (
+                      <span className="now-playing-artist">{currentTrack.artist}</span>
+                    ) : null}
+                  </Link>
+                  <button type="button" onClick={skip} aria-label="Next song">
+                    Next
+                  </button>
+                </div>
+              ) : (
+                <Link to="/music" className="music-page-link" aria-label="Open the Music page">
+                  Music
+                </Link>
+              )}
+              <button
+                className={isPlaying ? "musicbtn is-on" : "musicbtn"}
+                type="button"
+                onClick={toggleMusic}
+                aria-pressed={isPlaying}
+                aria-label={label}
+                title={nowPlaying ? `Now playing: ${nowPlaying}` : label}
+              >
+                <img width="50" height="50" src={MusicLogo} alt="" loading="eager" decoding="async" />
+              </button>
+              <button
+                className="music-minimize"
+                type="button"
+                onClick={() => setMinimizedState(true)}
+                aria-expanded="true"
+                aria-label="Minimize music player"
+                title="Minimize music player"
+              >
+                –
+              </button>
+            </>
           )}
-          <button
-            className={isPlaying ? "musicbtn is-on" : "musicbtn"}
-            type="button"
-            onClick={toggleMusic}
-            aria-pressed={isPlaying}
-            aria-label={label}
-            title={nowPlaying ? `Now playing: ${nowPlaying}` : label}
-          >
-            <img width="50" height="50" src={MusicLogo} alt="" loading="eager" decoding="async" />
-          </button>
         </div>
 
         <audio

@@ -18,13 +18,17 @@
   left: 4%;
 }
 .music-dock {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  z-index: 30;
+  position: fixed;
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  z-index: 990;
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+.music-dock.is-minimized {
+  gap: 0;
 }
 .musicbtn {
   cursor: pointer;
@@ -97,7 +101,8 @@
   background: #14233d;
   color: #fff;
 }
-.now-playing button {
+.now-playing button,
+.music-minimize {
   flex: none;
   border: 0;
   border-radius: 999px;
@@ -109,6 +114,12 @@
   min-height: 28px;
   padding: 0 8px;
   cursor: pointer;
+}
+.music-minimize {
+  min-width: 28px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
 }
 .banerimg2 {
   width: 90%;
@@ -181,11 +192,10 @@
     left: 5%;
   }
   .music-dock {
-    top: 12px;
-    right: 12px;
+    right: calc(12px + env(safe-area-inset-right, 0px));
   }
   .now-playing {
-    max-width: 230px;
+    max-width: min(160px, calc(100vw - 150px));
     font-size: 11px;
   }
 }

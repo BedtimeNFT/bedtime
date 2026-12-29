@@ -1,0 +1,106 @@
+.account-page {
+  min-height: 70vh;
+  padding: 36px 16px 64px;
+}
+.account-card {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px 24px 32px;
+  border: 2px solid #14233d;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #14233d;
+  font-family: "Nunito", sans-serif;
+}
+.account-card h1 {
+  margin: 0 0 8px;
+  font-family: "DynaPuff", sans-serif;
+  font-size: 2rem;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #14233d;
+}
+.account-lead {
+  margin: 0 0 18px;
+  text-align: center;
+  line-height: 1.5;
+}
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.account-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 800;
+}
+.account-form input,
+.account-form select {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 2px solid #14233d;
+  border-radius: 12px;
+  font: inherit;
+}
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.account-actions .btn,
+.account-form .btn {
+  margin-top: 0;
+  cursor: pointer;
+}
+.account-note,
+.account-error,
+.account-ok {
+  margin: 0;
+  line-height: 1.45;
+}
+.account-error { color: #9b1c1c; font-weight: 800; }
+.account-ok { color: #0c6e93; font-weight: 800; }
+.account-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-weight: 800;
+}
+.account-links a { color: #0c6e93; }
+.account-section {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 2px solid #d5eef8;
+}
+.account-section h2 {
+  margin-bottom: 10px;
+  font-size: 1.3rem;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.wallet-row,
+.nft-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+}
+.avatar-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #14233d;
+  background: #bfeafd;
+}
+.btn-secondary {
+  background: #fff;
+  color: #14233d;
+}

@@ -4,6 +4,7 @@ import LogoBoy from "../../assets/Logo_Boy.webp";
 import SocialLinks from "../SocialLinks/SocialLinks";
 import HolderLink from "../HolderPortal/HolderLink";
 import OpenSeaMarketMenu from "./OpenSeaMarketMenu";
+import AccountNav from "./AccountNav";
 
 const NAV = [
   { href: "/#home", label: "Home" },
@@ -54,6 +55,9 @@ const Header = () => {
             <a className="nav-merch" href="/#merch" onClick={close}>
               Merch
             </a>
+          </li>
+          <li>
+            <AccountNav onActivate={close} />
           </li>
         </ul>
         <SocialLinks className="social-row-menu" hideOpenSea />

@@ -1,0 +1,14 @@
+{
+  "name": "bedtime-accounts-api",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "ethers": "6.18.0",
+    "jose": "6.3.1",
+    "pg": "8.23.1"
+  }
+}

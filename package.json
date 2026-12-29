@@ -3,12 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@rainbow-me/rainbowkit": "^2.2.11",
+    "@tanstack/react-query": "^5.90.12",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
     "aos": "^3.0.0-beta.6",
     "better-auth": "^1.7.32",
+    "buffer": "^6.0.3",
     "ethers": "^6.18.0",
+    "events": "^3.3.0",
     "jose": "^6.3.1",
     "pg": "^8.23.1",
     "react": "^18.3.1",
@@ -18,20 +22,30 @@
     "react-scripts": "^5.0.1",
     "react-scroll": "^1.9.0",
     "react-slideshow-image": "^4.3.0",
+    "viem": "^2.38.0",
+    "wagmi": "^2.19.5",
     "web-vitals": "^2.1.4"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.0"
+    "@babel/plugin-proposal-private-property-in-object": "^7.21.0",
+    "@babel/plugin-syntax-import-attributes": "^7.29.7",
+    "puppeteer-core": "^24.15.0",
+    "react-app-rewired": "^2.2.1"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build && node scripts/migrate.mjs",
-    "test": "react-scripts test",
+    "start": "react-app-rewired start",
+    "build": "react-app-rewired build && node scripts/migrate.mjs",
+    "test": "react-app-rewired test",
     "test:api": "node --test --test-concurrency=1 tests/api/*.test.js",
+    "test:siwe": "node --test tests/siwe-message.test.mjs",
+    "test:wallet": "node --test tests/wallet-link.browser.mjs",
     "migrate": "node scripts/migrate.mjs",
     "dev:api": "node scripts/dev-api.mjs",
     "start:api": "node server/standalone.mjs",
     "eject": "react-scripts eject"
+  },
+  "overrides": {
+    "cuer": "0.0.4"
   },
   "eslintConfig": {
     "extends": [

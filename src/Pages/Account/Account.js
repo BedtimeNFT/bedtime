@@ -1,13 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
 import NotConfigured from "./NotConfigured";
 import {
-  createWalletNonce,
   getAccountStatus,
   getMe,
   getNfts,
-  linkWallet,
   saveFaction,
   saveProfile,
   saveUsername,
@@ -16,6 +14,8 @@ import {
   unlinkWallet,
 } from "../../lib/accountApi";
 import "./Account.css";
+
+const WalletLinkPanel = lazy(() => import("./WalletLinkPanel"));
 
 const Account = () => {
   const [status, setStatus] = useState(null);
@@ -99,25 +99,6 @@ const Account = () => {
     const reader = new FileReader();
     reader.onload = () => setAvatar(String(reader.result || ""));
     reader.readAsDataURL(file);
-  }
-
-  async function onLinkWallet() {
-    setError("");
-    try {
-      if (!window.ethereum) throw new Error("No Ethereum wallet found in this browser.");
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-      const address = accounts[0];
-      const nonce = await createWalletNonce(address);
-      const signature = await window.ethereum.request({
-        method: "personal_sign",
-        params: [nonce.message, address],
-      });
-      await linkWallet({ message: nonce.message, signature });
-      setMessage("Wallet linked. No transaction was sent.");
-      await refresh();
-    } catch (err) {
-      setError(err.message);
-    }
   }
 
   async function onUnlink(address) {
@@ -254,7 +235,19 @@ const Account = () => {
                       </button>
                     </div>
                   ))}
-                  <button className="btn" type="button" onClick={onLinkWallet}>Link a wallet</button>
+                  <Suspense fallback={<p className="account-note">Loading wallet options…</p>}>
+                    <WalletLinkPanel
+                      onLinked={async () => {
+                        setError("");
+                        setMessage("Wallet linked. No transaction was sent.");
+                        await refresh();
+                      }}
+                      onError={(text) => {
+                        setMessage("");
+                        setError(text);
+                      }}
+                    />
+                  </Suspense>
                 </section>
 
                 <section className="account-section">

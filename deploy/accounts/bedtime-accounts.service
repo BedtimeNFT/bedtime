@@ -1,0 +1,26 @@
+[Unit]
+Description=Bedtime accounts API
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+User=bedtime-accounts
+Group=bedtime-accounts
+WorkingDirectory=/opt/bedtime-accounts/app
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/bedtime-accounts/accounts.env
+ExecStart=/opt/bedtime-accounts/node/bin/node server/standalone.mjs
+Restart=always
+RestartSec=3
+MemoryMax=512M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

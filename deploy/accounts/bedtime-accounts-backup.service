@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the Bedtime accounts database
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+UMask=0077
+ExecStart=/opt/bedtime-accounts/app/deploy/accounts/backup.sh

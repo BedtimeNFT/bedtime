@@ -27,9 +27,10 @@
     "start": "react-scripts start",
     "build": "react-scripts build && node scripts/migrate.mjs",
     "test": "react-scripts test",
-    "test:api": "node --test tests/api/*.test.js",
+    "test:api": "node --test --test-concurrency=1 tests/api/*.test.js",
     "migrate": "node scripts/migrate.mjs",
     "dev:api": "node scripts/dev-api.mjs",
+    "start:api": "node server/standalone.mjs",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {

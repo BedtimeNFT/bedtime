@@ -1,0 +1,9 @@
+# ACCOUNTS_HOSTS comes from /etc/bedtime-accounts/caddy.env (written by bedtime-accounts-admin).
+{$ACCOUNTS_HOSTS} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy 127.0.0.1:3100
+}

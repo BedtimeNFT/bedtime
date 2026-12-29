@@ -1,6 +1,6 @@
 import { sqlOne } from "./db.js";
 import { cooldownRemainingMs, validateUsername } from "./username.js";
-import { factionCooldownRemainingMs, validateFaction } from "./faction.js";
+import { factionCooldownRemainingMs, gameFactionId, validateFaction } from "./faction.js";
 
 export function publicUser(user) {
   return {
@@ -26,6 +26,8 @@ export function gameProfile(user) {
     avatar: user.image || null,
     emailVerified: Boolean(user.emailVerified),
     faction: user.faction || null,
+    gameFaction: gameFactionId(user.faction),
+    factionChangedAt: user.factionChangedAt ? Math.floor(new Date(user.factionChangedAt).getTime() / 1000) : 0,
   };
 }
 
@@ -120,6 +122,11 @@ export async function updateProfile({ userId, displayName, avatar }) {
   const name = String(displayName || "").trim().slice(0, 40);
   if (!name) {
     const error = new Error("Display name is required.");
+    error.status = 400;
+    throw error;
+  }
+  if (name.includes("@")) {
+    const error = new Error("Display name cannot contain an email address.");
     error.status = 400;
     throw error;
   }

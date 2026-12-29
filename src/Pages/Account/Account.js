@@ -162,7 +162,17 @@ const Account = () => {
                     <button
                       className="btn btn-secondary"
                       type="button"
-                      onClick={() => sendVerificationEmail(user.email).then(() => setMessage("Verification email sent."))}
+                      onClick={() =>
+                        sendVerificationEmail(user.email)
+                          .then(() =>
+                            setMessage(
+                              status?.mailSink
+                                ? "Email is in test mode. Ask the test admin for your verification link."
+                                : "Verification email sent."
+                            )
+                          )
+                          .catch((err) => setError(err.message))
+                      }
                     >
                       Resend verification
                     </button>

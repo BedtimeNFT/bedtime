@@ -1,5 +1,7 @@
 import { betterAuth } from "better-auth";
 import { createAuthMiddleware, APIError } from "better-auth/api";
+import { bearer } from "better-auth/plugins";
+import { isAllowedOrigin, siteOrigin } from "./origins.js";
 import { getPool } from "./db.js";
 import { getConfig } from "./config.js";
 import { sendAccountEmail, verificationEmail, resetEmail } from "./email.js";
@@ -38,7 +40,14 @@ function buildAuth() {
     secret: config.authSecret,
     baseURL: config.authUrl || undefined,
     database: getPool(),
-    trustedOrigins: [
+    plugins: config.standalone ? [bearer({ requireSignature: true })] : [],
+    trustedOrigins: config.standalone
+      ? (request) => {
+          // Set by server/standalone.mjs after it has checked the origin.
+          const vetted = request?.headers?.get("x-bedtime-origin") || "";
+          return [siteOrigin(), ...(isAllowedOrigin(vetted) ? [vetted] : [])];
+        }
+      : [
       "https://bedtimecreations.com",
       "https://www.bedtimecreations.com",
       "https://*.vercel.app",
@@ -50,6 +59,13 @@ function buildAuth() {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
+      revokeSessionsOnPasswordReset: true,
+      onPasswordReset: async ({ user }) => {
+        await sqlOne(
+          `update game_refresh_tokens set revoked_at = now() where user_id = $1 and revoked_at is null returning id`,
+          [user.id]
+        );
+      },
       sendResetPassword: async ({ user, url }) => {
         const mail = resetEmail({ url });
         await sendAccountEmail({ to: user.email, ...mail });
@@ -57,7 +73,7 @@ function buildAuth() {
     },
     emailVerification: {
       sendOnSignUp: true,
-      autoSignInAfterVerification: true,
+      autoSignInAfterVerification: !config.standalone,
       sendVerificationEmail: async ({ user, url }) => {
         const mail = verificationEmail({ url });
         await sendAccountEmail({ to: user.email, ...mail });
@@ -81,7 +97,7 @@ function buildAuth() {
       changeEmail: { enabled: false },
     },
     session: {
-      cookieCache: { enabled: true, maxAge: 5 * 60 },
+      cookieCache: { enabled: !config.standalone, maxAge: 5 * 60 },
     },
     rateLimit: {
       enabled: true,
@@ -114,6 +130,10 @@ function buildAuth() {
           }
           ctx.body.username = checked.username;
           ctx.body.name = ctx.body.name || checked.username;
+        }
+
+        if (ctx.path === "/update-user" && ctx.body && "username" in ctx.body) {
+          throw new APIError("BAD_REQUEST", { message: "Change your username from your account page." });
         }
 
         if (ctx.path === "/sign-in/email" && ctx.body?.email) {

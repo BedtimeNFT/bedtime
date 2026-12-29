@@ -18,12 +18,15 @@ import {
   updateProfile,
   usernameAvailable,
 } from "./profile.js";
-import { FACTIONS } from "./faction.js";
+import { FACTIONS, gameFactionId } from "./faction.js";
+import { isAllowedOrigin } from "./origins.js";
+import { sql } from "./db.js";
 import { createWalletNonce, linkWallet, listWallets, unlinkWallet } from "./wallets.js";
 import { readOwnedNfts } from "./nfts.js";
 import { getAuth, normalizeEmail } from "./auth.js";
 import {
   getJwks,
+  getPublicKeyPem,
   issueGameTokens,
   readBearer,
   rotateRefreshToken,
@@ -78,6 +81,7 @@ export async function handleAccount(req, res) {
       missing: config.missing,
       googleEnabled: config.googleEnabled,
       emailEnabled: config.emailEnabled,
+      mailSink: config.mailSink,
       islandDeedContractConfigured: Boolean(config.islandDeedContract),
     });
     return;
@@ -110,6 +114,7 @@ export async function handleAccount(req, res) {
     if (path === "/api/account/profile" && req.method === "PATCH") {
       const session = await requireSession(req, res, json);
       if (!session) return;
+      if (!(await limitOrReject(res, `profile:${session.user.id}`, 20, 60_000))) return;
       const body = await readJson(req);
       const user = await updateProfile({
         userId: session.user.id,
@@ -153,11 +158,14 @@ export async function handleAccount(req, res) {
       if (!session) return;
       if (!(await limitOrReject(res, `wallet-nonce:${session.user.id}`, 10, 60_000))) return;
       const body = await readJson(req);
-      const origin = `${url.protocol}//${url.host}`;
+      // Wallets compare the SIWE domain with the page the player is on.
+      const site =
+        getConfig().standalone && isAllowedOrigin(req.headers.origin) ? new URL(req.headers.origin) : url;
+      const origin = `${site.protocol}//${site.host}`;
       const nonce = await createWalletNonce({
         userId: session.user.id,
         address: body.address,
-        domain: url.host,
+        domain: site.host,
         uri: origin,
       });
       json(res, 200, nonce);
@@ -209,8 +217,14 @@ export async function handleAccount(req, res) {
 
     json(res, 404, { error: "Not found" });
   } catch (error) {
-    json(res, error.status || 500, {
-      error: error.message || "Server error",
+    const status = error.status || (error.code === "INVALID_ARGUMENT" ? 400 : 500);
+    if (status >= 500 && getConfig().standalone) {
+      console.error(`${req.method} ${path}:`, error.message);
+      json(res, 500, { error: "Server error" });
+      return;
+    }
+    json(res, status, {
+      error: error.code === "INVALID_ARGUMENT" ? "Invalid wallet address or signature." : error.message || "Server error",
       cooldownMs: error.cooldownMs,
     });
   }
@@ -243,9 +257,11 @@ export async function handleGame(req, res) {
         return;
       }
       try {
-        await getAuth().api.signInEmail({
+        const signedIn = await getAuth().api.signInEmail({
           body: { email, password },
         });
+        // The game only needs its own tokens; drop the website session this created.
+        if (signedIn?.token) await sql(`delete from "session" where token = $1`, [signedIn.token]);
       } catch {
         json(res, 401, { error: "Invalid email or password." });
         return;
@@ -283,6 +299,7 @@ export async function handleGame(req, res) {
     if (path === "/api/game/me" && req.method === "GET") {
       const user = await requireGameUser(req, res);
       if (!user) return;
+      if (!(await limitOrReject(res, `game-me:${user.id}`, 30, 60_000))) return;
       const wallets = await listWallets(user.id);
       const nfts = await readOwnedNfts(wallets.map((wallet) => wallet.address));
       json(res, 200, {
@@ -323,20 +340,48 @@ export async function handleGame(req, res) {
 
     if (path === "/api/game/verify" && req.method === "POST") {
       const body = await readJson(req);
-      const payload = await verifyAccessToken(String(body.token || readBearer(req)));
+      let payload;
+      try {
+        payload = await verifyAccessToken(String(body.token || readBearer(req)));
+      } catch {
+        json(res, 401, { valid: false, error: "Invalid or expired token" });
+        return;
+      }
+      const user = await loadUser(payload.sub);
+      if (!user || !user.emailVerified) {
+        json(res, 401, { valid: false, error: "Unknown player" });
+        return;
+      }
       json(res, 200, {
         valid: true,
-        sub: payload.sub,
-        username: payload.username,
+        sub: user.id,
+        username: user.username,
+        faction: user.faction || null,
+        gameFaction: gameFactionId(user.faction),
         exp: payload.exp,
       });
       return;
     }
 
+    if (path === "/api/game/public-key.pem" && req.method === "GET") {
+      const pem = await getPublicKeyPem();
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "application/x-pem-file");
+      res.setHeader("Cache-Control", "public, max-age=60");
+      res.end(pem);
+      return;
+    }
+
     json(res, 404, { error: "Not found" });
   } catch (error) {
-    json(res, error.status || 500, {
-      error: error.message || "Server error",
+    const status = error.status || (error.code === "INVALID_ARGUMENT" ? 400 : 500);
+    if (status >= 500 && getConfig().standalone) {
+      console.error(`${req.method} ${path}:`, error.message);
+      json(res, 500, { error: "Server error" });
+      return;
+    }
+    json(res, status, {
+      error: error.code === "INVALID_ARGUMENT" ? "Invalid wallet address or signature." : error.message || "Server error",
       current: error.current,
     });
   }

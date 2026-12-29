@@ -1,4 +1,6 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createPublicKey, randomBytes } from "node:crypto";
+import { getConfig } from "./config.js";
+import { gameFactionId } from "./faction.js";
 import { exportJWK, generateKeyPair, importJWK, SignJWT, jwtVerify } from "jose";
 import { sql, sqlOne } from "./db.js";
 const ACCESS_TTL_SEC = 15 * 60;
@@ -8,24 +10,38 @@ function hashToken(token) {
   return createHash("sha256").update(token).digest("hex");
 }
 
+const keyCache = new Map();
+
 async function loadOrCreateKey() {
+  const alg = getConfig().jwtAlg;
+  if (getConfig().standalone && keyCache.has(alg)) return keyCache.get(alg);
+  const pending = findOrCreateKey(alg);
+  if (getConfig().standalone) {
+    keyCache.set(alg, pending);
+    pending.catch(() => keyCache.delete(alg));
+  }
+  return pending;
+}
+
+async function findOrCreateKey(alg) {
   const existing = await sqlOne(
     `select kid, public_jwk, private_jwk from game_signing_keys
-     where retired_at is null
+     where retired_at is null and public_jwk->>'alg' = $1
      order by created_at desc
-     limit 1`
+     limit 1`,
+    [alg]
   );
   if (existing) return existing;
 
-  const { publicKey, privateKey } = await generateKeyPair("ES256", { extractable: true });
+  const { publicKey, privateKey } = await generateKeyPair(alg, { extractable: true });
   const kid = randomBytes(8).toString("hex");
   const publicJwk = await exportJWK(publicKey);
   const privateJwk = await exportJWK(privateKey);
   publicJwk.kid = kid;
   publicJwk.use = "sig";
-  publicJwk.alg = "ES256";
+  publicJwk.alg = alg;
   privateJwk.kid = kid;
-  privateJwk.alg = "ES256";
+  privateJwk.alg = alg;
   await sql(
     `insert into game_signing_keys (id, kid, public_jwk, private_jwk)
      values ($1, $2, $3::jsonb, $4::jsonb)
@@ -35,12 +51,22 @@ async function loadOrCreateKey() {
   return (
     (await sqlOne(
       `select kid, public_jwk, private_jwk from game_signing_keys
-       where retired_at is null order by created_at desc limit 1`
+       where retired_at is null and public_jwk->>'alg' = $1 order by created_at desc limit 1`,
+      [alg]
     )) || { kid, public_jwk: publicJwk, private_jwk: privateJwk }
   );
 }
 
+export async function getPublicKeyPem() {
+  const key = await loadOrCreateKey();
+  const { kid, use, alg, ...jwk } = key.public_jwk;
+  return createPublicKey({ key: jwk, format: "jwk" }).export({ type: "spki", format: "pem" });
+}
+
 export async function getJwks() {
+  if (getConfig().standalone) {
+    return { keys: [(await loadOrCreateKey()).public_jwk] };
+  }
   const rows = await sql(
     `select public_jwk from game_signing_keys where retired_at is null order by created_at desc`
   );
@@ -66,14 +92,16 @@ export async function issueGameTokens(user) {
   }
 
   const key = await loadOrCreateKey();
-  const privateKey = await importJWK(key.private_jwk, "ES256");
+  const alg = key.public_jwk.alg || "ES256";
+  const privateKey = await importJWK(key.private_jwk, alg);
   const issuer = "https://bedtimecreations.com";
   const accessToken = await new SignJWT({
     username: user.username,
     emailVerified: true,
     faction: user.faction || null,
+    gameFaction: gameFactionId(user.faction),
   })
-    .setProtectedHeader({ alg: "ES256", kid: key.kid, typ: "JWT" })
+    .setProtectedHeader({ alg: alg, kid: key.kid, typ: "JWT" })
     .setSubject(user.id)
     .setIssuer(issuer)
     .setAudience("bedtime-game")
@@ -111,9 +139,11 @@ export async function verifyAccessToken(token) {
     error.status = 401;
     throw error;
   }
-  const publicKey = await importJWK(jwk, "ES256");
+  const alg = jwk.alg || "ES256";
+  const publicKey = await importJWK(jwk, alg);
   const issuer = "https://bedtimecreations.com";
   const { payload } = await jwtVerify(token, publicKey, {
+    algorithms: [alg],
     issuer,
     audience: "bedtime-game",
   });
@@ -136,7 +166,15 @@ export async function rotateRefreshToken(refreshToken) {
     error.status = 401;
     throw error;
   }
-  await sql(`update game_refresh_tokens set revoked_at = now() where id = $1`, [row.id]);
+  const claimed = await sqlOne(
+    `update game_refresh_tokens set revoked_at = now() where id = $1 and revoked_at is null returning id`,
+    [row.id]
+  );
+  if (!claimed) {
+    const error = new Error("Refresh token is invalid");
+    error.status = 401;
+    throw error;
+  }
   const user = await sqlOne(`select * from "user" where id = $1`, [row.user_id]);
   return issueGameTokens(user);
 }

@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly Bedtime accounts database backup
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

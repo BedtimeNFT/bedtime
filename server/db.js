@@ -14,6 +14,8 @@ export function getPool() {
       max: 5,
       idleTimeoutMillis: 10_000,
     });
+    // An idle client dropping (for example a Postgres restart) must not crash the process.
+    cache.__bedtimePool.on("error", (error) => console.error("pg pool error:", error.message));
   }
   return cache.__bedtimePool;
 }

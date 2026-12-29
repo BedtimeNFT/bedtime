@@ -31,6 +31,8 @@ const RESERVED = new Set(
     "developer",
     "npc",
     "bot",
+    "you",
+    "local",
   ].map((name) => name.toLowerCase())
 );
 

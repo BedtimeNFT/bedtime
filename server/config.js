@@ -15,7 +15,10 @@ export function getConfig() {
   const googleClientSecret = trim(process.env.GOOGLE_CLIENT_SECRET);
   const resendApiKey = trim(process.env.RESEND_API_KEY);
   const emailFrom = trim(process.env.EMAIL_FROM) || "Bedtime Creations <accounts@bedtimecreations.com>";
-  const mailSink = trim(process.env.MAIL_SINK) === "1";
+  const standalone = trim(process.env.ACCOUNTS_STANDALONE) === "1";
+  // On the standalone service a Resend key switches delivery over automatically.
+  const mailSink = trim(process.env.MAIL_SINK) === "1" && !(standalone && resendApiKey);
+  const jwtAlg = trim(process.env.GAME_JWT_ALG).toUpperCase() === "RS256" ? "RS256" : "ES256";
 
   return {
     configured: missing.length === 0,
@@ -23,7 +26,11 @@ export function getConfig() {
     databaseUrl,
     authSecret,
     authUrl: trim(process.env.BETTER_AUTH_URL),
-    googleEnabled: Boolean(googleClientId && googleClientSecret),
+    // Google's OAuth redirect relies on same-site cookies, so it is off on the
+    // cross-site standalone service, which uses bearer tokens only.
+    googleEnabled: !standalone && Boolean(googleClientId && googleClientSecret),
+    standalone,
+    jwtAlg,
     googleClientId,
     googleClientSecret,
     emailEnabled: Boolean(resendApiKey) || mailSink,
@@ -44,7 +51,7 @@ export function missingConfigPayload() {
     configured: false,
     missing: config.missing,
     message:
-      "Bedtime accounts are not configured on this deployment yet. Add the missing environment variables, then redeploy.",
+      "Bedtime accounts are not configured on this server yet.",
   };
 }
 

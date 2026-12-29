@@ -55,6 +55,11 @@ export function methodNotAllowed(res, allowed) {
 
 export function handleOptions(req, res) {
   if (req.method === "OPTIONS") {
+    if (getConfig().standalone) {
+      res.statusCode = 204;
+      res.end();
+      return true;
+    }
     res.statusCode = 204;
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
     res.setHeader("Access-Control-Allow-Credentials", "true");

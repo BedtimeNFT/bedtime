@@ -40,3 +40,8 @@ export function factionCooldownRemainingMs(changedAt) {
 export function factionLabel(id) {
   return FACTIONS.find((faction) => faction.id === id)?.label || null;
 }
+
+// The Godot game spells its faction ids differently (data/factions/factions.json).
+export function gameFactionId(id) {
+  return factionLabel(id);
+}

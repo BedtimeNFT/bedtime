@@ -34,7 +34,7 @@ function provider() {
   const url = alchemyApiKey
     ? `https://eth-mainnet.g.alchemy.com/v2/${alchemyApiKey}`
     : rpcUrl;
-  return new JsonRpcProvider(url, 1);
+  return new JsonRpcProvider(url, 1, { staticNetwork: true });
 }
 
 async function tokensOfOwner(contract, owner) {
@@ -111,8 +111,27 @@ export async function readOwnedNfts(wallets) {
 
   const rpc = provider();
   const warnings = [];
-  const creations = await readCollection(rpc, COLLECTIONS.creations, unique);
-  const companions = await readCollection(rpc, COLLECTIONS.companions, unique);
+  // A slow or failing RPC must not block sign-in or the profile page.
+  const safeRead = async (collection) => {
+    let timer;
+    try {
+      return await Promise.race([
+        readCollection(rpc, collection, unique),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error("timeout")), 12_000);
+        }),
+      ]);
+    } catch {
+      warnings.push(`${collection.name} ownership could not be read right now. Try again shortly.`);
+      return [];
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const [creations, companions] = await Promise.all([
+    safeRead(COLLECTIONS.creations),
+    safeRead(COLLECTIONS.companions),
+  ]);
 
   let islandDeeds = [];
   const deedContract = getConfig().islandDeedContract;
@@ -137,5 +156,6 @@ export async function readOwnedNfts(wallets) {
     );
   }
 
+  rpc.destroy();
   return { creations, companions, islandDeeds, warnings };
 }

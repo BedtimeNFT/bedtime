@@ -139,7 +139,7 @@ const Account = () => {
                 </p>
                 {!user.emailVerified ? (
                   <p className="account-error">
-                    Verify your email before logging into the game.{" "}
+                    You'll be approved automatically in about 30 seconds. You can use the website now, and log into the game in a moment.{" "}
                     <button
                       className="btn btn-secondary"
                       type="button"
@@ -147,15 +147,13 @@ const Account = () => {
                         sendVerificationEmail(user.email)
                           .then(() =>
                             setMessage(
-                              status?.mailSink
-                                ? "Email is in test mode. Ask the test admin for your verification link."
-                                : "Verification email sent."
+                              "You'll be approved automatically in about 30 seconds. You can use the website now, and log into the game in a moment."
                             )
                           )
                           .catch((err) => setError(err.message))
                       }
                     >
-                      Resend verification
+                      Check again
                     </button>
                   </p>
                 ) : (

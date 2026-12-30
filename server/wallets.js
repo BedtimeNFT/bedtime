@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { getAddress, verifyMessage } from "ethers";
 import { sql, sqlOne } from "./db.js";
+import { invalidateWalletNfts } from "./nfts.js";
 import { buildSiweMessage, parseSiweMessage } from "./siweMessage.js";
 
 export { buildSiweMessage };
@@ -35,7 +36,7 @@ export async function createWalletNonce({ userId, address, domain, uri }) {
   };
 }
 
-export async function linkWallet({ userId, message, signature }) {
+async function linkSignedWallet({ userId, message, signature }) {
   const parsed = parseSiweMessage(message);
   if (!parsed.address || !parsed.nonce) {
     const error = new Error("Invalid sign-in message");
@@ -114,5 +115,25 @@ export async function unlinkWallet({ userId, address }) {
     `delete from linked_wallets where user_id = $1 and address_normalized = $2`,
     [userId, checksum.toLowerCase()]
   );
+  await sql(
+    "delete from wallet_nonces where user_id = $1 and address_normalized = $2",
+    [userId, checksum.toLowerCase()]
+  );
+  invalidateWalletNfts(checksum);
+  console.info("Wallet disconnected.");
   return listWallets(userId);
+}
+
+export async function linkWallet(args) {
+  try {
+    const result = await linkSignedWallet(args);
+    const address = parseSiweMessage(args.message).address;
+    invalidateWalletNfts(address);
+    console.info("Wallet link completed.");
+    return result;
+  } catch (error) {
+    // Do not log signed messages, signatures, or full wallet addresses.
+    console.warn("Wallet link rejected.", error.status || error.code || "error");
+    throw error;
+  }
 }

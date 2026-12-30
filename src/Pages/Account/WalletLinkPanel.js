@@ -5,36 +5,50 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider, useAccount, useDisconnect, useSignMessage } from "wagmi";
 import { createWalletNonce, linkWallet } from "../../lib/accountApi";
 import { hasWalletConnect, wagmiConfig } from "../../lib/walletConfig";
-import { assertSignatureOnly } from "../../lib/walletSign";
+import { assertSignatureOnly, signConnectedWallet, walletOpenLink } from "../../lib/walletSign";
 
 const queryClient = new QueryClient();
 
-function LinkWalletControls({ onLinked, onError }) {
-  const { address, isConnected } = useAccount();
+function LinkWalletControls({ onLinked, onError, linkedWallets = [], disconnecting = false, onDisconnect }) {
+  const { address, isConnected, connector } = useAccount();
   const { disconnectAsync } = useDisconnect();
   const { signMessageAsync } = useSignMessage();
   const { connectModalOpen } = useConnectModal();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [openLink, setOpenLink] = useState("");
   const pendingRef = useRef(false);
+  const runningRef = useRef(false);
   const modalWasOpenRef = useRef(false);
 
-  async function finishLink(walletAddress) {
+  async function finishLink(walletAddress, activeConnector = connector) {
+    if (runningRef.current) return;
+    runningRef.current = true;
     setBusy(true);
+    setError("");
+    setOpenLink("");
     try {
-      const nonce = await createWalletNonce(walletAddress);
       assertSignatureOnly("personal_sign");
-      const signature = await signMessageAsync({
-        account: walletAddress,
-        message: nonce.message,
-      });
+      const provider = activeConnector ? await activeConnector.getProvider() : null;
+      setOpenLink(walletOpenLink(provider));
+      const nonce = await createWalletNonce(walletAddress);
+      const signature = provider?.isWalletConnect
+        ? await signConnectedWallet(provider, walletAddress, nonce.message)
+        : await signMessageAsync({
+            account: walletAddress,
+            message: nonce.message,
+          });
       await linkWallet({ message: nonce.message, signature });
-      await disconnectAsync().catch(() => {});
       pendingRef.current = false;
+      await disconnectAsync().catch(() => {});
       await onLinked();
     } catch (err) {
       pendingRef.current = false;
-      onError(err.shortMessage || err.message || "Could not link that wallet.");
+      const text = err.shortMessage || err.message || "Could not link that wallet.";
+      setError(text);
+      onError(text);
     } finally {
+      runningRef.current = false;
       setBusy(false);
     }
   }
@@ -44,15 +58,15 @@ function LinkWalletControls({ onLinked, onError }) {
       modalWasOpenRef.current = true;
       return;
     }
-    if (modalWasOpenRef.current && !isConnected) {
+    if (modalWasOpenRef.current && !isConnected && !runningRef.current) {
       pendingRef.current = false;
       modalWasOpenRef.current = false;
     }
   }, [connectModalOpen, isConnected]);
 
   useEffect(() => {
-    if (!pendingRef.current || !isConnected || !address || busy) return;
-    finishLink(address);
+    if (!pendingRef.current || !isConnected || !address || busy || runningRef.current) return;
+    finishLink(address, connector);
     // finishLink is recreated each render; pendingRef gates the call.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isConnected, address, busy]);
@@ -71,26 +85,74 @@ function LinkWalletControls({ onLinked, onError }) {
               wallets and Coinbase Wallet still work.
             </p>
           ) : null}
-          <button
-            className="btn"
-            type="button"
-            disabled={!mounted || busy}
-            onClick={async () => {
-              if (busy) return;
-              pendingRef.current = true;
-              if (isConnected) await disconnectAsync().catch(() => {});
-              openConnectModal();
-            }}
-          >
-            {busy ? "Waiting for signature…" : "Link a wallet"}
-          </button>
+          {isConnected || busy ? (
+            <div className="wallet-link-status" role="status" aria-live="polite">
+              <p className="account-note">
+                {error
+                  ? "Your wallet is connected, but it is not linked to your Bedtime account yet."
+                  : "Wallet connected. Open your wallet and approve the free signature to finish linking. Your NFTs will appear here after that."}
+              </p>
+              {error ? <p className="account-error">{error}</p> : null}
+              {busy && openLink ? (
+                <a className="btn btn-secondary" href={openLink}>
+                  Open wallet to sign
+                </a>
+              ) : null}
+              {!busy && isConnected && address ? (
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => {
+                    pendingRef.current = true;
+                    finishLink(address, connector);
+                  }}
+                >
+                  Sign to link wallet
+                </button>
+              ) : null}
+              {!busy && isConnected ? (
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={() => {
+                    pendingRef.current = false;
+                    setError("");
+                    disconnectAsync().catch(() => {});
+                  }}
+                >
+                  Cancel
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {!isConnected || linkedWallets.length > 0 ? (
+            <button
+              className="btn"
+              type="button"
+              disabled={disconnecting || (linkedWallets.length === 0 && (!mounted || busy))}
+              onClick={async () => {
+                if (disconnecting || busy || runningRef.current) return;
+                if (linkedWallets.length > 0) {
+                  await onDisconnect(linkedWallets.map((wallet) => wallet.address));
+                  return;
+                }
+                setError("");
+                pendingRef.current = true;
+                openConnectModal();
+              }}
+            >
+              {linkedWallets.length > 0
+                ? (disconnecting ? "Disconnecting…" : "Disconnect Wallet")
+                : (busy ? "Waiting for signature…" : "Link a wallet")}
+            </button>
+          ) : null}
         </div>
       )}
     </ConnectButton.Custom>
   );
 }
 
-const WalletLinkPanel = ({ onLinked, onError }) => (
+const WalletLinkPanel = ({ onLinked, onError, linkedWallets, disconnecting, onDisconnect }) => (
   <WagmiProvider config={wagmiConfig} reconnectOnMount={false}>
     <QueryClientProvider client={queryClient}>
       <RainbowKitProvider
@@ -103,7 +165,13 @@ const WalletLinkPanel = ({ onLinked, onError }) => (
           overlayBlur: "small",
         })}
       >
-        <LinkWalletControls onLinked={onLinked} onError={onError} />
+        <LinkWalletControls
+        onLinked={onLinked}
+        onError={onError}
+        linkedWallets={linkedWallets}
+        disconnecting={disconnecting}
+        onDisconnect={onDisconnect}
+      />
       </RainbowKitProvider>
     </QueryClientProvider>
   </WagmiProvider>

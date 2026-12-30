@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { createContext, memo, useContext, useEffect, useRef, useState } from "react";
 import "@rainbow-me/rainbowkit/styles.css";
 import { ConnectButton, RainbowKitProvider, lightTheme, useConnectModal } from "@rainbow-me/rainbowkit";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -85,6 +85,11 @@ function LinkWalletControls({ onLinked, onError, linkedWallets = [], disconnecti
               wallets and Coinbase Wallet still work.
             </p>
           ) : null}
+          {!isConnected && !busy && linkedWallets.length === 0 ? (
+            <p className="account-note">
+              No wallet is linked to this Bedtime account. Connecting a wallet in your browser does not link it until you approve the free signature.
+            </p>
+          ) : null}
           {isConnected || busy ? (
             <div className="wallet-link-status" role="status" aria-live="polite">
               <p className="account-note">
@@ -152,29 +157,41 @@ function LinkWalletControls({ onLinked, onError, linkedWallets = [], disconnecti
   );
 }
 
+const WalletPanelContext = createContext(null);
+
+// With reconnectOnMount disabled, wagmi clears its connections whenever
+// WagmiProvider renders. Keep the providers stable when the account page
+// updates (for example, to show a signing error or loaded NFTs).
+function WalletControlsFromContext() {
+  const props = useContext(WalletPanelContext);
+  return <LinkWalletControls {...props} />;
+}
+
+const WalletProviders = memo(function WalletProviders() {
+  return (
+    <WagmiProvider config={wagmiConfig} reconnectOnMount={false}>
+      <QueryClientProvider client={queryClient}>
+        <RainbowKitProvider
+          modalSize="compact"
+          theme={lightTheme({
+            accentColor: "#14233d",
+            accentColorForeground: "white",
+            borderRadius: "large",
+            fontStack: "system",
+            overlayBlur: "small",
+          })}
+        >
+          <WalletControlsFromContext />
+        </RainbowKitProvider>
+      </QueryClientProvider>
+    </WagmiProvider>
+  );
+});
+
 const WalletLinkPanel = ({ onLinked, onError, linkedWallets, disconnecting, onDisconnect }) => (
-  <WagmiProvider config={wagmiConfig} reconnectOnMount={false}>
-    <QueryClientProvider client={queryClient}>
-      <RainbowKitProvider
-        modalSize="compact"
-        theme={lightTheme({
-          accentColor: "#14233d",
-          accentColorForeground: "white",
-          borderRadius: "large",
-          fontStack: "system",
-          overlayBlur: "small",
-        })}
-      >
-        <LinkWalletControls
-        onLinked={onLinked}
-        onError={onError}
-        linkedWallets={linkedWallets}
-        disconnecting={disconnecting}
-        onDisconnect={onDisconnect}
-      />
-      </RainbowKitProvider>
-    </QueryClientProvider>
-  </WagmiProvider>
+  <WalletPanelContext.Provider value={{ onLinked, onError, linkedWallets, disconnecting, onDisconnect }}>
+    <WalletProviders />
+  </WalletPanelContext.Provider>
 );
 
 export default WalletLinkPanel;

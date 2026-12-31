@@ -182,22 +182,71 @@ export function getNfts() {
   return apiFetch("/api/account/nfts", { credentials: CREDENTIALS }).then(parse);
 }
 
-export function createWalletNonce(address) {
-  return apiFetch("/api/account/wallets/nonce", {
-    method: "POST",
-    credentials: CREDENTIALS,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ address }),
-  }).then(parse);
+async function walletRequest(path, body, failure) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    let response;
+    try {
+      response = await apiFetch(path, {
+        method: "POST",
+        credentials: CREDENTIALS,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch {
+      throw new Error(
+        controller.signal.aborted
+          ? failure + " The account server did not respond in time. Try again."
+          : failure + " Could not reach the account server. Check your connection and try again."
+      );
+    }
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      if (controller.signal.aborted) {
+        throw new Error(failure + " The account server did not respond in time. Try again.");
+      }
+    }
+    if (!response.ok) {
+      const detail = response.status === 401 && (!data?.error || data.error === "Sign in required" || data.error === "Bearer token required")
+        ? "Your sign-in has expired or is missing on this site. Sign in again and retry."
+        : data?.error || data?.message || ("Account server error (" + response.status + "). Try again.");
+      const error = new Error(failure + " " + (typeof detail === "string" ? detail : "Try again."));
+      error.status = response.status;
+      error.data = data;
+      throw error;
+    }
+    if (!data || typeof data !== "object") {
+      throw new Error(failure + " The account server returned an invalid response. Try again.");
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-export function linkWallet(body) {
-  return apiFetch("/api/account/wallets", {
-    method: "POST",
-    credentials: CREDENTIALS,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  }).then(parse);
+export async function createWalletNonce(address) {
+  const data = await walletRequest(
+    "/api/account/wallets/nonce",
+    { address },
+    "Could not start linking your wallet."
+  );
+  if (typeof data.message !== "string" || !data.message) {
+    throw new Error("Could not start linking your wallet. The account server returned an invalid response. Try again.");
+  }
+  return data;
+}
+
+export async function linkWallet(body) {
+  const data = await walletRequest("/api/account/wallets", body, "Could not link your wallet.");
+  if (!Array.isArray(data.wallets) || data.wallets.length === 0) {
+    throw new Error("Could not link your wallet. The account server did not confirm the link. Reload the page to check.");
+  }
+  return data;
 }
 
 export function unlinkWallet(address) {

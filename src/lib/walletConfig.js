@@ -11,7 +11,7 @@ import { mainnet } from "wagmi/chains";
 // Public Reown / WalletConnect project id already used by the holder app at
 // app.bedtimecreations.com. Override at build time with
 // REACT_APP_WALLETCONNECT_PROJECT_ID.
-export const DEFAULT_WALLETCONNECT_PROJECT_ID = "fee5b7252de3a4631810a4b55c9b401a";
+export const DEFAULT_WALLETCONNECT_PROJECT_ID = "325305b7bc5e3aa13e8b6877f103d532";
 
 export const walletConnectProjectId = (
   process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || DEFAULT_WALLETCONNECT_PROJECT_ID

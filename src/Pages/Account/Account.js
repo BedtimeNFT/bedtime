@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from "react";
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
 import NotConfigured from "./NotConfigured";
+import OwnedNftGallery from "./OwnedNftGallery";
 import {
   getAccountStatus,
   getMe,
@@ -27,6 +28,7 @@ const Account = () => {
   const [faction, setFaction] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [disconnecting, setDisconnecting] = useState(false);
 
   async function refresh() {
     const data = await getMe();
@@ -101,13 +103,42 @@ const Account = () => {
     reader.readAsDataURL(file);
   }
 
-  async function onUnlink(address) {
+  async function onUnlink(addresses) {
+    if (disconnecting || addresses.length === 0) return;
+    const prompt = addresses.length === 1
+      ? "Disconnect this wallet? Its NFTs and companions will no longer appear on this account or in the game. The NFTs stay in your wallet."
+      : "Disconnect all linked wallets? Their NFTs and companions will no longer appear on this account or in the game. The NFTs stay in your wallets.";
+    if (!window.confirm(prompt)) return;
     setError("");
+    setMessage("");
+    setDisconnecting(true);
     try {
-      await unlinkWallet(address);
-      await refresh();
+      for (const address of addresses) {
+        const result = await unlinkWallet(address);
+        const matches = (value) => String(value || "").toLowerCase() === address.toLowerCase();
+        setMe((current) => ({
+          ...current,
+          wallets: result?.wallets || (current.wallets || []).filter((wallet) => !matches(wallet.address)),
+        }));
+        setNfts((current) => {
+          if (!current) return current;
+          const next = { ...current };
+          for (const key of ["creations", "companions", "islandDeeds"]) {
+            if (Array.isArray(current[key])) next[key] = current[key].filter((nft) => !matches(nft.wallet));
+          }
+          return next;
+        });
+      }
+      setMessage("Wallet disconnected.");
+      try {
+        await refresh();
+      } catch {
+        setError("Wallet disconnected, but the account page could not refresh. Reload the page to see the latest account details.");
+      }
     } catch (err) {
       setError(err.message);
+    } finally {
+      setDisconnecting(false);
     }
   }
 
@@ -228,13 +259,13 @@ const Account = () => {
                   {(me.wallets || []).map((wallet) => (
                     <div className="wallet-row" key={wallet.address}>
                       <span>{wallet.address}</span>
-                      <button className="btn btn-secondary" type="button" onClick={() => onUnlink(wallet.address)}>
-                        Unlink
-                      </button>
                     </div>
                   ))}
                   <Suspense fallback={<p className="account-note">Loading wallet options…</p>}>
                     <WalletLinkPanel
+                      linkedWallets={me.wallets || []}
+                      disconnecting={disconnecting}
+                      onDisconnect={onUnlink}
                       onLinked={async () => {
                         setError("");
                         setMessage("Wallet linked. No transaction was sent.");
@@ -261,12 +292,9 @@ const Account = () => {
                           {key === "creations" ? "Bedtime Creations" : key === "companions" ? "Bedtime Companions" : "Island deeds"}
                         </strong>
                       </p>
-                      {(nfts?.[key] || []).length === 0 ? <p className="account-note">None found.</p> : null}
-                      {(nfts?.[key] || []).map((nft) => (
-                        <div className="nft-row" key={`${nft.contract}-${nft.tokenId}`}>
-                          #{nft.tokenId} · {nft.wallet}
-                        </div>
-                      ))}
+                      {(nfts?.[key] || []).length === 0 ? <p className="account-note">None found.</p> : (
+                        <OwnedNftGallery items={nfts[key]} />
+                      )}
                     </div>
                   ))}
                 </section>

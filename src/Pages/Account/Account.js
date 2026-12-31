@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from "react";
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
 import NotConfigured from "./NotConfigured";
+import OwnedNftGallery from "./OwnedNftGallery";
 import {
   getAccountStatus,
   getMe,
@@ -291,12 +292,9 @@ const Account = () => {
                           {key === "creations" ? "Bedtime Creations" : key === "companions" ? "Bedtime Companions" : "Island deeds"}
                         </strong>
                       </p>
-                      {(nfts?.[key] || []).length === 0 ? <p className="account-note">None found.</p> : null}
-                      {(nfts?.[key] || []).map((nft) => (
-                        <div className="nft-row" key={`${nft.contract}-${nft.tokenId}`}>
-                          #{nft.tokenId} · {nft.wallet}
-                        </div>
-                      ))}
+                      {(nfts?.[key] || []).length === 0 ? <p className="account-note">None found.</p> : (
+                        <OwnedNftGallery items={nfts[key]} />
+                      )}
                     </div>
                   ))}
                 </section>
